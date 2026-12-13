@@ -102,10 +102,11 @@ Allure results accumulate across runs until you clean them, so run
 
 The report shows:
 
-- **Steps:** every page-object action as a nested step, under the scenario step it belongs to
+- **Steps:** every UI action as a named step under the scenario step it belongs to, e.g. `Entered "Kadin" in the "First Name" field`, `Selected "Married" option from the "Marital Status" dropdown`, `Clicked on the "Save" button`
+- **Checks:** every assertion names the field and the expected value, e.g. `Nationality is "Swiss"`
 - **Labels:** Epic `HRMS`, feature, story and severity
 - **Parameter:** the generated Employee ID
-- **Attachment:** the generated test data
+- **Attachment:** "Employee test data", a table of the generated values (Field | Created | Updated), with dates as typed in the form. It is attached even when a step fails.
 - **On failure:** screenshot, video and Playwright trace
 - **Stdout:** the structured JSON log of each test
 - **Categories tab:** failures grouped into
@@ -139,6 +140,7 @@ Playwright's own HTML report is also written to `playwright-report/`
 ├── utils/config.js               # .env + defaults
 ├── utils/logger.js               # structured JSON logger
 ├── utils/dateFormat.js           # formats dates in the site's date pattern
+├── utils/allureTable.js          # attaches a table (CSV) to the Allure report
 ├── playwright.config.js
 └── .github/workflows/playwright.yml
 ```
@@ -168,7 +170,7 @@ Playwright's own HTML report is also written to `playwright-report/`
 - The **Employee ID is never hard-coded or typed**. The test reads the value OrangeHRM pre-fills and uses it for every later search.
 - Names come from Faker, plus a run-unique tag. Records therefore never collide on the shared demo site, and the updated values are guaranteed to differ from the originals.
 - The update's personal details also come from Faker: a random driver's license number, a license expiry date within 5 years, a date of birth for an adult aged 21–60, and a marital status and gender picked from the options OrangeHRM offers.
-- **Nationality** is picked by Faker from the options read off the Nationality dropdown at run time, because an admin can edit that list on the demo site.
+- **Nationality** is picked by Faker from the options the Nationality dropdown shows while it is being selected, because an admin can edit that list on the demo site.
 - **Dates** are typed and checked in the site's own format (currently `yyyy-dd-mm`), which is read from the date field's placeholder. If someone changes the date format on the demo site, the test adapts.
 - The Employee ID search is an exact match, so "exactly one result" is a strict assertion.
 - Results-table cells are located by **column header name**, not by position.
@@ -187,9 +189,10 @@ Playwright's own HTML report is also written to `playwright-report/`
 
 ### Logging and reporting
 
-- Each page action runs inside a boxed `test.step`, so it appears as an Allure step.
+- Each UI action (enter text, select an option, click) runs inside a boxed `test.step` named after the field and value, through the `BasePage` helpers `enterText`, `clickButton`, `clickLink`, `clickRadio` and `clickOn`.
+- The Allure reporter runs with `detail: false` and `reportMatchers: true`: the report shows these named steps and the assertions, not every low-level Playwright call.
 - Each action also writes one JSON log line (`time`, `level`, `scope`, `message`, `context`).
-- The password is never logged.
+- The password is never logged: it is entered with `masked: true` and shown as `********` in the report and the log.
 
 ---
 

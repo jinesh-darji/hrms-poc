@@ -10,7 +10,10 @@ export class SideMenu extends BasePage {
 
   async openModule(moduleName) {
     await this.step(`Open the "${moduleName}" module from the side menu`, async () => {
-      await this.panel.getByRole('link', { name: moduleName, exact: true }).click();
+      await this.clickLink(
+        moduleName,
+        this.panel.getByRole('link', { name: moduleName, exact: true }),
+      );
       await expect(this.moduleHeading, `Top bar shows module "${moduleName}"`).toHaveText(
         moduleName,
       );

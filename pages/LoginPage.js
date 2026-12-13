@@ -22,9 +22,9 @@ export class LoginPage extends BasePage {
 
   async login(username, password) {
     await this.step(`Log in as "${username}"`, async () => {
-      await this.usernameInput.fill(username);
-      await this.passwordInput.fill(password);
-      await this.loginButton.click();
+      await this.enterText('Username', this.usernameInput, username);
+      await this.enterText('Password', this.passwordInput, password, { masked: true });
+      await this.clickButton('Login', this.loginButton);
     });
   }
 

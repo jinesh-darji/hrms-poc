@@ -26,7 +26,7 @@ export class EmployeeListPage extends BasePage {
   async open() {
     await this.step('Open PIM > Employee List', async () => {
       await this.sideMenu.openModule('PIM');
-      await this.employeeListTab.click();
+      await this.clickLink('Employee List', this.employeeListTab);
       await expect(this.heading, 'Employee Information heading is shown').toBeVisible();
       // The page loads the full employee list on open. Let that finish first,
       // otherwise its late response can overwrite the results of a search.
@@ -48,9 +48,9 @@ export class EmployeeListPage extends BasePage {
       : `Search employees by Employee ID ${employeeId}`;
     await this.step(title, async () => {
       if (name) {
-        await this.employeeNameInput.fill(name);
+        await this.enterText('Employee Name', this.employeeNameInput, name);
       }
-      await this.employeeIdInput.fill(employeeId);
+      await this.enterText('Employee Id', this.employeeIdInput, employeeId);
       // Wait for the list API response to this search (its query carries the
       // Employee ID), not a fixed delay and not some other list request.
       const searchResponse = this.page.waitForResponse((response) => {
@@ -61,7 +61,7 @@ export class EmployeeListPage extends BasePage {
           [...url.searchParams.values()].includes(employeeId)
         );
       });
-      await this.searchButton.click();
+      await this.clickButton('Search', this.searchButton);
       expect((await searchResponse).ok(), 'Employee search request should succeed').toBe(true);
       await expect(this.tableLoader, 'Search results have finished loading').toBeHidden();
     });
@@ -71,7 +71,12 @@ export class EmployeeListPage extends BasePage {
   async cellInColumn(row, columnName) {
     const headers = await this.columnHeaders.allInnerTexts();
     const index = headers.findIndex((header) => header.trim() === columnName);
-    expect(index, `Column "${columnName}" should exist in the results table`).toBeGreaterThan(-1);
+    // A lookup, not a scenario check, so it throws instead of adding a report step.
+    if (index === -1) {
+      throw new Error(
+        `Column "${columnName}" not found in the results table. Columns: ${headers.join(' | ')}`,
+      );
+    }
     return row.getByRole('cell').nth(index);
   }
 
@@ -84,7 +89,10 @@ export class EmployeeListPage extends BasePage {
   /** Opens the employee's Personal Details from a search result row. */
   async openEmployee(employeeId) {
     await this.step(`Open Employee ID ${employeeId} from the results`, async () => {
-      await this.resultRowFor(employeeId).click();
+      await this.clickOn(
+        `the result row for Employee ID ${employeeId}`,
+        this.resultRowFor(employeeId),
+      );
       await expect(this.page, 'Personal Details page is opened').toHaveURL(
         /\/pim\/viewPersonalDetails\/empNumber\/\d+$/,
       );
@@ -94,10 +102,12 @@ export class EmployeeListPage extends BasePage {
   /** Deletes the employee with the trash icon on its result row. */
   async deleteEmployee(employeeId) {
     await this.step(`Delete Employee ID ${employeeId} from the results`, async () => {
-      await this.resultRowFor(employeeId)
-        .getByRole('button')
-        .filter({ has: this.page.locator('i.bi-trash') })
-        .click();
+      await this.clickOn(
+        `the trash icon for Employee ID ${employeeId}`,
+        this.resultRowFor(employeeId)
+          .getByRole('button')
+          .filter({ has: this.page.locator('i.bi-trash') }),
+      );
       await this.confirmDialog.confirmDelete();
       await this.toast.expectSuccess('Successfully Deleted');
     });

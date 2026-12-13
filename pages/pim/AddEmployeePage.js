@@ -22,16 +22,16 @@ export class AddEmployeePage extends BasePage {
   async open() {
     await this.step('Open PIM > Add Employee', async () => {
       await this.sideMenu.openModule('PIM');
-      await this.addEmployeeTab.click();
+      await this.clickLink('Add Employee', this.addEmployeeTab);
       await expect(this.heading, 'Add Employee heading is shown').toBeVisible();
     });
   }
 
   async fillEmployeeName({ firstName, middleName, lastName }) {
     await this.step(`Enter employee name "${firstName} ${middleName} ${lastName}"`, async () => {
-      await this.firstNameInput.fill(firstName);
-      await this.middleNameInput.fill(middleName);
-      await this.lastNameInput.fill(lastName);
+      await this.enterText('First Name', this.firstNameInput, firstName);
+      await this.enterText('Middle Name', this.middleNameInput, middleName);
+      await this.enterText('Last Name', this.lastNameInput, lastName);
     });
   }
 
@@ -51,7 +51,7 @@ export class AddEmployeePage extends BasePage {
    */
   async save() {
     return this.step('Save the new employee', async () => {
-      await this.saveButton.click();
+      await this.clickButton('Save', this.saveButton);
       await this.toast.expectSuccess('Successfully Saved');
       await expect(this.page, 'Saving opens the Personal Details page').toHaveURL(
         PERSONAL_DETAILS_URL,
