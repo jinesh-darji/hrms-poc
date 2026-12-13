@@ -1,0 +1,65 @@
+const { expect } = require('@playwright/test');
+const { BasePage } = require('../BasePage');
+const { SideMenu } = require('../components/SideMenu');
+
+const EMPLOYEES_API = '/api/v2/pim/employees';
+
+class EmployeeListPage extends BasePage {
+  constructor(page) {
+    super(page);
+    this.sideMenu = new SideMenu(page);
+    this.employeeListTab = page.getByRole('link', { name: 'Employee List' });
+    this.heading = page.getByRole('heading', { name: 'Employee Information' });
+    this.employeeIdInput = this.inputByLabel('Employee Id');
+    this.searchButton = page.getByRole('button', { name: 'Search' });
+    this.tableLoader = page.locator('.oxd-table-loader');
+    this.columnHeaders = page.getByRole('columnheader');
+    this.resultRows = page.locator('.oxd-table-body').getByRole('row');
+    this.recordCount = page.locator('.orangehrm-horizontal-padding .oxd-text--span');
+  }
+
+  async open() {
+    await this.step('Open PIM > Employee List', async () => {
+      await this.sideMenu.openModule('PIM');
+      await this.employeeListTab.click();
+      await expect(this.heading).toBeVisible();
+    });
+  }
+
+  async searchByEmployeeId(employeeId) {
+    await this.step(`Search employees by Employee ID ${employeeId}`, async () => {
+      await this.employeeIdInput.fill(employeeId);
+      // Wait for the list API call this search triggers, not a fixed delay.
+      const searchResponse = this.page.waitForResponse(
+        (response) =>
+          response.url().includes(EMPLOYEES_API) && response.request().method() === 'GET',
+      );
+      await this.searchButton.click();
+      expect((await searchResponse).ok(), 'Employee search request should succeed').toBe(true);
+      await expect(this.tableLoader).toBeHidden();
+    });
+  }
+
+  /** Cell of `row` under the column titled `columnName`, located by header position. */
+  async cellInColumn(row, columnName) {
+    const headers = await this.columnHeaders.allInnerTexts();
+    const index = headers.findIndex((header) => header.trim() === columnName);
+    expect(index, `Column "${columnName}" should exist in the results table`).toBeGreaterThan(-1);
+    return row.getByRole('cell').nth(index);
+  }
+
+  async expectSingleResult({ employeeId, firstName, middleName, lastName }) {
+    await this.step(`Verify exactly one result for Employee ID ${employeeId}`, async () => {
+      await expect(this.recordCount).toHaveText('(1) Record Found');
+      await expect(this.resultRows).toHaveCount(1);
+      const row = this.resultRows.first();
+      await expect(await this.cellInColumn(row, 'Id')).toHaveText(employeeId);
+      await expect(await this.cellInColumn(row, 'First (& Middle) Name')).toHaveText(
+        `${firstName} ${middleName}`,
+      );
+      await expect(await this.cellInColumn(row, 'Last Name')).toHaveText(lastName);
+    });
+  }
+}
+
+module.exports = { EmployeeListPage };
