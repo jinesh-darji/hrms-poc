@@ -15,6 +15,7 @@ export class EmployeeListPage extends BasePage {
     this.employeeListTab = page.getByRole('link', { name: 'Employee List' });
     this.heading = page.getByRole('heading', { name: 'Employee Information' });
     this.employeeIdInput = this.inputByLabel('Employee Id');
+    this.employeeNameInput = this.inputByLabel('Employee Name');
     this.searchButton = page.getByRole('button', { name: 'Search' });
     this.tableLoader = page.locator('.oxd-table-loader');
     this.columnHeaders = page.getByRole('columnheader');
@@ -34,8 +35,19 @@ export class EmployeeListPage extends BasePage {
     });
   }
 
-  async searchByEmployeeId(employeeId) {
-    await this.step(`Search employees by Employee ID ${employeeId}`, async () => {
+  /**
+   * Searches by Employee ID and, optionally, employee name. The name is typed
+   * without picking a suggestion, so it filters by text, which still works
+   * after the employee is deleted.
+   */
+  async searchByEmployeeId(employeeId, { name } = {}) {
+    const title = name
+      ? `Search employees by Employee ID ${employeeId} and name "${name}"`
+      : `Search employees by Employee ID ${employeeId}`;
+    await this.step(title, async () => {
+      if (name) {
+        await this.employeeNameInput.fill(name);
+      }
       await this.employeeIdInput.fill(employeeId);
       // Wait for the list API response to this search (its query carries the
       // Employee ID), not a fixed delay and not some other list request.
