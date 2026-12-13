@@ -29,4 +29,16 @@ function buildEmployee(overrides = {}) {
   };
 }
 
-module.exports = { buildEmployee };
+/**
+ * Builds new values for the name fields an update changes. The "Upd" marker
+ * and a fresh unique tag guarantee they differ from the original values.
+ */
+function buildEmployeeUpdate() {
+  const tag = uniqueTag();
+  return {
+    middleName: `${cleanName(faker.person.middleName())}Upd`.slice(0, MAX_NAME_LENGTH),
+    lastName: `${cleanName(faker.person.lastName())}Upd${tag}`.slice(0, MAX_NAME_LENGTH),
+  };
+}
+
+module.exports = { buildEmployee, buildEmployeeUpdate };

@@ -57,6 +57,17 @@ class EmployeeListPage extends BasePage {
     return row.getByRole('cell').nth(index);
   }
 
+  /** Opens the employee's Personal Details from a search result row. */
+  async openEmployee(employeeId) {
+    await this.step(`Open Employee ID ${employeeId} from the results`, async () => {
+      const row = this.resultRows.filter({
+        has: this.page.getByRole('cell', { name: employeeId, exact: true }),
+      });
+      await row.click();
+      await expect(this.page).toHaveURL(/\/pim\/viewPersonalDetails\/empNumber\/\d+$/);
+    });
+  }
+
   async expectSingleResult({ employeeId, firstName, middleName, lastName }) {
     await this.step(`Verify exactly one result for Employee ID ${employeeId}`, async () => {
       await expect(this.recordCount).toHaveText('(1) Record Found');
