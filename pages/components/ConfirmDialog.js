@@ -12,7 +12,7 @@ export class ConfirmDialog extends BasePage {
   async confirmDelete() {
     await this.step('Confirm deletion in the "Are you Sure?" dialog', async () => {
       await expect(this.title, 'Delete confirmation dialog is shown').toBeVisible();
-      await this.confirmDeleteButton.click();
+      await this.clickButton('Yes, Delete', this.confirmDeleteButton);
       await expect(this.title, 'Delete confirmation dialog is closed').toBeHidden();
     });
   }

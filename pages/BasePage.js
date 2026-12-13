@@ -23,6 +23,30 @@ export class BasePage {
       .locator('input');
   }
 
+  // UI actions, each reported as its own named step. Masked values (passwords)
+  // are never shown in the report or the log.
+  async enterText(fieldName, input, value, { masked = false } = {}) {
+    const shown = masked ? '********' : value;
+    await this.step(`Entered "${shown}" in the "${fieldName}" field`, () => input.fill(value));
+  }
+
+  async clickButton(buttonName, button) {
+    await this.step(`Clicked on the "${buttonName}" button`, () => button.click());
+  }
+
+  async clickLink(linkName, link) {
+    await this.step(`Clicked on the "${linkName}" link`, () => link.click());
+  }
+
+  async clickRadio(optionName, radioLabel) {
+    await this.step(`Clicked on the "${optionName}" radio button`, () => radioLabel.click());
+  }
+
+  /** For anything that is not a button, link or radio, e.g. an icon or a table row. */
+  async clickOn(description, element) {
+    await this.step(`Clicked on ${description}`, () => element.click());
+  }
+
   async step(title, body) {
     return test.step(
       title,

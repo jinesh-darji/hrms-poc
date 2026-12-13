@@ -48,21 +48,30 @@ export class PersonalDetailsPage extends BasePage {
       `Update employee to "${firstName} ${lastName}" with personal details`,
       async () => {
         const datePattern = await this.readDatePattern();
-        await this.firstNameInput.fill(firstName);
-        await this.lastNameInput.fill(lastName);
-        await this.driverLicenseInput.fill(personalDetails.driverLicenseNumber);
-        await this.licenseExpiryInput.fill(
+        const { gender } = personalDetails;
+        await this.enterText('First Name', this.firstNameInput, firstName);
+        await this.enterText('Last Name', this.lastNameInput, lastName);
+        await this.enterText(
+          "Driver's License Number",
+          this.driverLicenseInput,
+          personalDetails.driverLicenseNumber,
+        );
+        await this.enterText(
+          'License Expiry Date',
+          this.licenseExpiryInput,
           formatDate(personalDetails.licenseExpiryDate, datePattern),
         );
-        await this.dateOfBirthInput.fill(formatDate(personalDetails.dateOfBirth, datePattern));
+        await this.enterText(
+          'Date of Birth',
+          this.dateOfBirthInput,
+          formatDate(personalDetails.dateOfBirth, datePattern),
+        );
         await this.nationalityDropdown.choose(personalDetails.nationality);
         await this.maritalStatusDropdown.choose(personalDetails.maritalStatus);
-        await this.personalDetailsForm.getByText(personalDetails.gender, { exact: true }).click();
-        await expect(
-          this.genderRadio(personalDetails.gender),
-          `Gender "${personalDetails.gender}" is selected`,
-        ).toBeChecked();
-        await this.saveButton.click();
+        // The radio input itself is hidden; its visible label is what a user clicks.
+        await this.clickRadio(gender, this.personalDetailsForm.getByText(gender, { exact: true }));
+        await expect(this.genderRadio(gender), `Gender "${gender}" is selected`).toBeChecked();
+        await this.clickButton('Save', this.saveButton);
         await this.toast.expectSuccess('Successfully Updated');
       },
     );
