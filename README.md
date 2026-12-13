@@ -16,16 +16,16 @@ Every step and validation from the scenario document is a named `test.step` in
 [`tests/pim/employee-lifecycle.spec.js`](tests/pim/employee-lifecycle.spec.js),
 and each one shows up as a step in the Allure report.
 
-| #      | Scenario step / validation                   | Where it is automated                                                | What is asserted                                                                                                                            |
-| ------ | -------------------------------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1      | Login as Admin                               | `1. Login as Admin` (+ [`tests/auth.setup.js`](tests/auth.setup.js)) | Dashboard URL, heading and logged-in user are shown                                                                                         |
-| 2      | Create employee                              | `2. Create employee`                                                 | "Successfully Saved" toast; redirect to Personal Details                                                                                    |
-| V1     | **Employee ID is generated dynamically**     | `Validation 1: …`                                                    | ID is read from the form (never typed by the test), is non-empty and digits-only, and the same ID is shown on Personal Details after saving |
-| 3      | Search employee                              | `3. Search employee`                                                 | Search by the generated ID returns exactly one row with the correct ID, first + middle name and last name                                   |
-| 4      | Update employee details                      | `4. Update employee details`                                         | Middle and last name changed; "Successfully Updated" toast                                                                                  |
-| 5      | Verify update                                | `5. Verify update`                                                   | New values shown after a page reload **and** in a fresh search                                                                              |
-| 6      | Delete employee                              | `6. Delete employee`                                                 | Trash icon → "Are you Sure?" → "Yes, Delete"; "Successfully Deleted" toast                                                                  |
-| 7 / V2 | **Search after deletion returns no records** | `7. Search after deletion (Validation 2…)`                           | Fresh search by the same ID shows the "No Records Found" toast and label, and the results table has **0 rows**                              |
+| #      | Scenario step / validation                   | Where it is automated                                                | What is asserted                                                                                                                                                                      |
+| ------ | -------------------------------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1      | Login as Admin                               | `1. Login as Admin` (+ [`tests/auth.setup.js`](tests/auth.setup.js)) | Dashboard URL, heading and logged-in user are shown                                                                                                                                   |
+| 2      | Create employee                              | `2. Create employee`                                                 | "Successfully Saved" toast; redirect to Personal Details                                                                                                                              |
+| V1     | **Employee ID is generated dynamically**     | `Validation 1: …`                                                    | ID is read from the form (never typed by the test), is non-empty and digits-only, and the same ID is shown on Personal Details after saving                                           |
+| 3      | Search employee                              | `3. Search employee`                                                 | Search by the generated ID returns exactly one row with the correct ID, first + middle name and last name                                                                             |
+| 4      | Update employee details                      | `4. Update employee details`                                         | First and last name changed; driver's license number, license expiry date, nationality, marital status, date of birth and gender filled in (Faker data); "Successfully Updated" toast |
+| 5      | Verify update                                | `5. Verify update`                                                   | After a page reload, every new value is shown; the new names also appear in a fresh search                                                                                            |
+| 6      | Delete employee                              | `6. Delete employee`                                                 | Trash icon → "Are you Sure?" → "Yes, Delete"; "Successfully Deleted" toast                                                                                                            |
+| 7 / V2 | **Search after deletion returns no records** | `7. Search after deletion (Validation 2…)`                           | Fresh search by the same ID shows the "No Records Found" toast and label, and the results table has **0 rows**                                                                        |
 
 A separate login test ([`tests/auth/login.spec.js`](tests/auth/login.spec.js))
 starts logged out and checks that the Admin can log in through the login form.
@@ -129,7 +129,7 @@ Playwright's own HTML report is also written to `playwright-report/`
 │   ├── BasePage.js               # logger, step() wrapper, inputByLabel()
 │   ├── LoginPage.js
 │   ├── DashboardPage.js
-│   ├── components/               # SideMenu, Toast, ConfirmDialog
+│   ├── components/               # SideMenu, Toast, ConfirmDialog, Dropdown
 │   └── pim/                      # AddEmployeePage, EmployeeListPage, PersonalDetailsPage
 ├── test-data/employeeFactory.js  # unique employee / update data (Faker)
 ├── tests/
@@ -138,6 +138,7 @@ Playwright's own HTML report is also written to `playwright-report/`
 │   └── pim/employee-lifecycle.spec.js
 ├── utils/config.js               # .env + defaults
 ├── utils/logger.js               # structured JSON logger
+├── utils/dateFormat.js           # formats dates in the site's date pattern
 ├── playwright.config.js
 └── .github/workflows/playwright.yml
 ```
@@ -151,7 +152,7 @@ Playwright's own HTML report is also written to `playwright-report/`
 - Locators and actions live in `pages/`. Specs contain only the scenario steps and assertions.
 - Assertions that belong to a page are exposed as `expectXxx()` methods, such as `employeeListPage.expectNoRecords()`.
 - Lint is configured to recognise these methods as assertions.
-- Shared UI pieces (side menu, toasts, confirmation dialog) are components that pages reuse.
+- Shared UI pieces (side menu, toasts, confirmation dialog, dropdowns) are components that pages reuse.
 
 ### Waiting without sleeps
 
@@ -166,6 +167,9 @@ Playwright's own HTML report is also written to `playwright-report/`
 
 - The **Employee ID is never hard-coded or typed**. The test reads the value OrangeHRM pre-fills and uses it for every later search.
 - Names come from Faker, plus a run-unique tag. Records therefore never collide on the shared demo site, and the updated values are guaranteed to differ from the originals.
+- The update's personal details also come from Faker: a random driver's license number, a license expiry date within 5 years, a date of birth for an adult aged 21–60, and a marital status and gender picked from the options OrangeHRM offers.
+- **Nationality** is picked by Faker from the options read off the Nationality dropdown at run time, because an admin can edit that list on the demo site.
+- **Dates** are typed and checked in the site's own format (currently `yyyy-dd-mm`), which is read from the date field's placeholder. If someone changes the date format on the demo site, the test adapts.
 - The Employee ID search is an exact match, so "exactly one result" is a strict assertion.
 - Results-table cells are located by **column header name**, not by position.
 
@@ -215,6 +219,6 @@ push (and on demand):
   - The demo site may also be reset at any time and can be slow, so timeouts are generous and the tests run on a single worker.
 - **Employee ID collisions.** The test saves the Employee ID that OrangeHRM pre-fills. On the shared demo that ID is occasionally already taken (by another user, or after data changes on the site). OrangeHRM then shows "Employee Id already exists" and does not save, so the test fails waiting for the "Successfully Saved" toast. This has been observed. The retry opens a fresh form with a new ID and passes.
 - **Step 1** uses the session created by the setup login rather than filling in the login form again. The form is covered by `login.spec.js`.
-- **"Update employee details"** is implemented as changing the middle and last name. These fields are visible both on Personal Details and in the Employee List search results, so the update can be verified in both places.
+- **"Update employee details"** is implemented as changing the first and last name and filling in the Personal Details fields: driver's license number, license expiry date, nationality, marital status, date of birth and gender. The new names are checked on Personal Details and in the Employee List search results; the other fields are checked on Personal Details after a reload, since the list does not show them.
 - **"No records"** means all three of these: the "No Records Found" info toast, the "No Records Found" label, and an empty results table.
 - **Browser:** Chromium only, for this POC. Firefox and WebKit can be added as extra projects in `playwright.config.js`.
