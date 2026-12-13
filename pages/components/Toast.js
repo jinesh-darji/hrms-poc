@@ -19,8 +19,10 @@ export class Toast extends BasePage {
   async expectToast(type, message) {
     await this.step(`Verify ${type} toast "${message}"`, async () => {
       const toast = this.toasts.filter({ hasText: message });
-      await expect(toast).toBeVisible();
-      await expect(toast).toHaveClass(new RegExp(`oxd-toast--${type}`));
+      await expect(toast, `Toast "${message}" is shown`).toBeVisible();
+      await expect(toast, `Toast "${message}" is of type "${type}"`).toHaveClass(
+        new RegExp(`oxd-toast--${type}`),
+      );
     });
   }
 }

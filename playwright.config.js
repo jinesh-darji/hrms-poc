@@ -22,7 +22,9 @@ export default defineConfig({
       'allure-playwright',
       {
         resultsDir: 'allure-results',
-        detail: true,
+        // Report test steps and assertions, not every low-level Playwright call.
+        detail: false,
+        reportMatchers: true,
         suiteTitle: true,
         categories: allureCategories,
         environmentInfo: {

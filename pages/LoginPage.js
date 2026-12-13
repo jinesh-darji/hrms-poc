@@ -16,7 +16,7 @@ export class LoginPage extends BasePage {
   async open() {
     await this.step('Open the login page', async () => {
       await this.page.goto(LoginPage.PATH);
-      await expect(this.heading).toBeVisible();
+      await expect(this.heading, 'Login heading is shown').toBeVisible();
     });
   }
 
