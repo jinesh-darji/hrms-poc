@@ -71,7 +71,12 @@ export class EmployeeListPage extends BasePage {
   async cellInColumn(row, columnName) {
     const headers = await this.columnHeaders.allInnerTexts();
     const index = headers.findIndex((header) => header.trim() === columnName);
-    expect(index, `Column "${columnName}" should exist in the results table`).toBeGreaterThan(-1);
+    // A lookup, not a scenario check, so it throws instead of adding a report step.
+    if (index === -1) {
+      throw new Error(
+        `Column "${columnName}" not found in the results table. Columns: ${headers.join(' | ')}`,
+      );
+    }
     return row.getByRole('cell').nth(index);
   }
 
