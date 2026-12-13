@@ -1,6 +1,7 @@
 const os = require('os');
 const { defineConfig, devices } = require('@playwright/test');
 const config = require('./utils/config');
+const allureCategories = require('./config/allure-categories');
 
 module.exports = defineConfig({
   testDir: './tests',
@@ -20,6 +21,7 @@ module.exports = defineConfig({
         resultsDir: 'allure-results',
         detail: true,
         suiteTitle: true,
+        categories: allureCategories,
         environmentInfo: {
           'Base URL': config.baseUrl,
           'Node.js': process.version,
