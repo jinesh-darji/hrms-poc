@@ -3,6 +3,9 @@ const { defineConfig, devices } = require('@playwright/test');
 const config = require('./utils/config');
 const allureCategories = require('./config/allure-categories');
 
+// Desktop Chrome with a larger viewport, so OrangeHRM shows its full desktop layout.
+const desktopChrome = { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } };
+
 module.exports = defineConfig({
   testDir: './tests',
   timeout: 120_000,
@@ -33,7 +36,6 @@ module.exports = defineConfig({
   use: {
     baseURL: config.baseUrl,
     headless: true,
-    viewport: { width: 1440, height: 900 },
     actionTimeout: 15_000,
     navigationTimeout: 45_000,
     trace: 'retain-on-failure',
@@ -44,14 +46,13 @@ module.exports = defineConfig({
     {
       name: 'setup',
       testMatch: /.*\.setup\.js/,
-      use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } },
+      use: desktopChrome,
     },
     {
       name: 'chromium',
       dependencies: ['setup'],
       use: {
-        ...devices['Desktop Chrome'],
-        viewport: { width: 1440, height: 900 },
+        ...desktopChrome,
         storageState: config.adminAuthFile,
       },
     },
