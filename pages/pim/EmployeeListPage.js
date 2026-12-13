@@ -27,11 +27,13 @@ export class EmployeeListPage extends BasePage {
     await this.step('Open PIM > Employee List', async () => {
       await this.sideMenu.openModule('PIM');
       await this.employeeListTab.click();
-      await expect(this.heading).toBeVisible();
+      await expect(this.heading, 'Employee Information heading is shown').toBeVisible();
       // The page loads the full employee list on open. Let that finish first,
       // otherwise its late response can overwrite the results of a search.
-      await expect(this.recordCount).toHaveText(/Records? Found/);
-      await expect(this.tableLoader).toBeHidden();
+      await expect(this.recordCount, 'Initial employee list has loaded').toHaveText(
+        /Records? Found/,
+      );
+      await expect(this.tableLoader, 'Results table has finished loading').toBeHidden();
     });
   }
 
@@ -61,7 +63,7 @@ export class EmployeeListPage extends BasePage {
       });
       await this.searchButton.click();
       expect((await searchResponse).ok(), 'Employee search request should succeed').toBe(true);
-      await expect(this.tableLoader).toBeHidden();
+      await expect(this.tableLoader, 'Search results have finished loading').toBeHidden();
     });
   }
 
@@ -83,7 +85,9 @@ export class EmployeeListPage extends BasePage {
   async openEmployee(employeeId) {
     await this.step(`Open Employee ID ${employeeId} from the results`, async () => {
       await this.resultRowFor(employeeId).click();
-      await expect(this.page).toHaveURL(/\/pim\/viewPersonalDetails\/empNumber\/\d+$/);
+      await expect(this.page, 'Personal Details page is opened').toHaveURL(
+        /\/pim\/viewPersonalDetails\/empNumber\/\d+$/,
+      );
     });
   }
 
@@ -102,21 +106,28 @@ export class EmployeeListPage extends BasePage {
   async expectNoRecords(employeeId) {
     await this.step(`Verify no records are found for Employee ID ${employeeId}`, async () => {
       await this.toast.expectInfo('No Records Found');
-      await expect(this.recordCount).toHaveText('No Records Found');
-      await expect(this.resultRows).toHaveCount(0);
+      await expect(this.recordCount, 'Record count shows "No Records Found"').toHaveText(
+        'No Records Found',
+      );
+      await expect(this.resultRows, 'Results table has no rows').toHaveCount(0);
     });
+  }
+
+  async expectCell(row, columnName, expectedText) {
+    const cell = await this.cellInColumn(row, columnName);
+    await expect(cell, `"${columnName}" column shows "${expectedText}"`).toHaveText(expectedText);
   }
 
   async expectSingleResult({ employeeId, firstName, middleName, lastName }) {
     await this.step(`Verify exactly one result for Employee ID ${employeeId}`, async () => {
-      await expect(this.recordCount).toHaveText('(1) Record Found');
-      await expect(this.resultRows).toHaveCount(1);
-      const row = this.resultRows.first();
-      await expect(await this.cellInColumn(row, 'Id')).toHaveText(employeeId);
-      await expect(await this.cellInColumn(row, 'First (& Middle) Name')).toHaveText(
-        `${firstName} ${middleName}`,
+      await expect(this.recordCount, 'Record count shows "(1) Record Found"').toHaveText(
+        '(1) Record Found',
       );
-      await expect(await this.cellInColumn(row, 'Last Name')).toHaveText(lastName);
+      await expect(this.resultRows, 'Results table has exactly 1 row').toHaveCount(1);
+      const row = this.resultRows.first();
+      await this.expectCell(row, 'Id', employeeId);
+      await this.expectCell(row, 'First (& Middle) Name', `${firstName} ${middleName}`);
+      await this.expectCell(row, 'Last Name', lastName);
     });
   }
 }

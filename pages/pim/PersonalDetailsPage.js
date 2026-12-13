@@ -31,7 +31,10 @@ export class PersonalDetailsPage extends BasePage {
 
   /** The site's date pattern (e.g. "yyyy-dd-mm"), shown as the date inputs' placeholder. */
   async readDatePattern() {
-    await expect(this.dateOfBirthInput).toHaveAttribute('placeholder', /yyyy/);
+    await expect(
+      this.dateOfBirthInput,
+      'Date of Birth shows its date format as a placeholder',
+    ).toHaveAttribute('placeholder', /yyyy/);
     return this.dateOfBirthInput.getAttribute('placeholder');
   }
 
@@ -55,7 +58,10 @@ export class PersonalDetailsPage extends BasePage {
         await this.nationalityDropdown.choose(personalDetails.nationality);
         await this.maritalStatusDropdown.choose(personalDetails.maritalStatus);
         await this.personalDetailsForm.getByText(personalDetails.gender, { exact: true }).click();
-        await expect(this.genderRadio(personalDetails.gender)).toBeChecked();
+        await expect(
+          this.genderRadio(personalDetails.gender),
+          `Gender "${personalDetails.gender}" is selected`,
+        ).toBeChecked();
         await this.saveButton.click();
         await this.toast.expectSuccess('Successfully Updated');
       },
@@ -68,9 +74,9 @@ export class PersonalDetailsPage extends BasePage {
    */
   async waitForEmployee(employeeId) {
     await this.step(`Wait for Personal Details of Employee ID ${employeeId}`, async () => {
-      await expect(this.heading).toBeVisible();
-      await expect(this.employeeIdInput).toHaveValue(employeeId);
-      await expect(this.formLoader).toBeHidden();
+      await expect(this.heading, 'Personal Details heading is shown').toBeVisible();
+      await expect(this.employeeIdInput, `Employee Id is "${employeeId}"`).toHaveValue(employeeId);
+      await expect(this.formLoader, 'Personal Details form has finished loading').toBeHidden();
     });
   }
 
@@ -83,28 +89,42 @@ export class PersonalDetailsPage extends BasePage {
   async expectEmployeeDetails({ firstName, middleName, lastName, employeeId }) {
     await this.step(`Verify Personal Details of Employee ID ${employeeId}`, async () => {
       await this.waitForEmployee(employeeId);
-      await expect(this.employeeNameHeader).toHaveText(`${firstName} ${lastName}`);
-      await expect(this.firstNameInput).toHaveValue(firstName);
-      await expect(this.middleNameInput).toHaveValue(middleName);
-      await expect(this.lastNameInput).toHaveValue(lastName);
+      await expect(
+        this.employeeNameHeader,
+        `Page header shows "${firstName} ${lastName}"`,
+      ).toHaveText(`${firstName} ${lastName}`);
+      await expect(this.firstNameInput, `First Name is "${firstName}"`).toHaveValue(firstName);
+      await expect(this.middleNameInput, `Middle Name is "${middleName}"`).toHaveValue(middleName);
+      await expect(this.lastNameInput, `Last Name is "${lastName}"`).toHaveValue(lastName);
     });
   }
 
   async expectPersonalDetails(personalDetails) {
     await this.step('Verify the saved personal details', async () => {
       const datePattern = await this.readDatePattern();
-      await expect(this.driverLicenseInput).toHaveValue(personalDetails.driverLicenseNumber);
-      await expect(this.licenseExpiryInput).toHaveValue(
-        formatDate(personalDetails.licenseExpiryDate, datePattern),
+      const { driverLicenseNumber, nationality, maritalStatus, gender } = personalDetails;
+      const licenseExpiry = formatDate(personalDetails.licenseExpiryDate, datePattern);
+      const dateOfBirth = formatDate(personalDetails.dateOfBirth, datePattern);
+      await expect(
+        this.driverLicenseInput,
+        `Driver's License Number is "${driverLicenseNumber}"`,
+      ).toHaveValue(driverLicenseNumber);
+      await expect(
+        this.licenseExpiryInput,
+        `License Expiry Date is "${licenseExpiry}"`,
+      ).toHaveValue(licenseExpiry);
+      await expect(this.dateOfBirthInput, `Date of Birth is "${dateOfBirth}"`).toHaveValue(
+        dateOfBirth,
       );
-      await expect(this.dateOfBirthInput).toHaveValue(
-        formatDate(personalDetails.dateOfBirth, datePattern),
-      );
-      await expect(this.nationalityDropdown.selectedText).toHaveText(personalDetails.nationality);
-      await expect(this.maritalStatusDropdown.selectedText).toHaveText(
-        personalDetails.maritalStatus,
-      );
-      await expect(this.genderRadio(personalDetails.gender)).toBeChecked();
+      await expect(
+        this.nationalityDropdown.selectedText,
+        `Nationality is "${nationality}"`,
+      ).toHaveText(nationality);
+      await expect(
+        this.maritalStatusDropdown.selectedText,
+        `Marital Status is "${maritalStatus}"`,
+      ).toHaveText(maritalStatus);
+      await expect(this.genderRadio(gender), `Gender "${gender}" is selected`).toBeChecked();
     });
   }
 }

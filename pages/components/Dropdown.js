@@ -24,12 +24,12 @@ export class Dropdown extends BasePage {
   async readOptions() {
     return this.step(`Read the "${this.label}" options`, async () => {
       await this.trigger.click();
-      await expect(this.options.first()).toBeVisible();
+      await expect(this.options.first(), `"${this.label}" options list is open`).toBeVisible();
       const options = (await this.options.allInnerTexts())
         .map((text) => text.trim())
         .filter((text) => text !== PLACEHOLDER_OPTION);
       await this.page.keyboard.press('Escape');
-      await expect(this.options).toHaveCount(0);
+      await expect(this.options, `"${this.label}" options list is closed`).toHaveCount(0);
       return options;
     });
   }
@@ -38,7 +38,7 @@ export class Dropdown extends BasePage {
     await this.step(`Choose "${option}" in "${this.label}"`, async () => {
       await this.trigger.click();
       await this.listbox.getByRole('option', { name: option, exact: true }).click();
-      await expect(this.selectedText).toHaveText(option);
+      await expect(this.selectedText, `"${this.label}" shows "${option}"`).toHaveText(option);
     });
   }
 }

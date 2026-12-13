@@ -23,7 +23,7 @@ export class AddEmployeePage extends BasePage {
     await this.step('Open PIM > Add Employee', async () => {
       await this.sideMenu.openModule('PIM');
       await this.addEmployeeTab.click();
-      await expect(this.heading).toBeVisible();
+      await expect(this.heading, 'Add Employee heading is shown').toBeVisible();
     });
   }
 
@@ -38,7 +38,7 @@ export class AddEmployeePage extends BasePage {
   /** Returns the Employee ID that OrangeHRM pre-fills on the form. */
   async readGeneratedEmployeeId() {
     return this.step('Read the generated Employee ID', async () => {
-      await expect(this.employeeIdInput).not.toHaveValue('');
+      await expect(this.employeeIdInput, 'Employee Id field is pre-filled').not.toHaveValue('');
       const employeeId = await this.employeeIdInput.inputValue();
       this.log.info('Generated Employee ID captured', { employeeId });
       return employeeId;
@@ -53,7 +53,9 @@ export class AddEmployeePage extends BasePage {
     return this.step('Save the new employee', async () => {
       await this.saveButton.click();
       await this.toast.expectSuccess('Successfully Saved');
-      await expect(this.page).toHaveURL(PERSONAL_DETAILS_URL);
+      await expect(this.page, 'Saving opens the Personal Details page').toHaveURL(
+        PERSONAL_DETAILS_URL,
+      );
       const empNumber = Number(this.page.url().match(PERSONAL_DETAILS_URL)[1]);
       this.log.info('Employee saved', { empNumber });
       return empNumber;

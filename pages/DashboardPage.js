@@ -18,9 +18,13 @@ export class DashboardPage extends BasePage {
 
   async expectLoaded() {
     await this.step('Verify the dashboard is displayed', async () => {
-      await expect(this.page).toHaveURL(new RegExp(`${DashboardPage.PATH}$`));
-      await expect(this.heading).toBeVisible();
-      await expect(this.loggedInUserName).toHaveText(/\S+/);
+      await expect(this.page, 'URL is the Dashboard page').toHaveURL(
+        new RegExp(`${DashboardPage.PATH}$`),
+      );
+      await expect(this.heading, 'Dashboard heading is shown').toBeVisible();
+      await expect(this.loggedInUserName, 'Logged-in user name is shown in the top bar').toHaveText(
+        /\S+/,
+      );
     });
   }
 }
