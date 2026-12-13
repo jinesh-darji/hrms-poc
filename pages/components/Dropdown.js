@@ -1,0 +1,44 @@
+import { expect } from '@playwright/test';
+import { BasePage } from '../BasePage.js';
+
+const PLACEHOLDER_OPTION = '-- Select --';
+
+/**
+ * OrangeHRM's custom dropdown (not a native <select>), found by its label.
+ * Clicking it opens a listbox of options rendered at the end of the page.
+ */
+export class Dropdown extends BasePage {
+  constructor(page, label) {
+    super(page);
+    this.label = label;
+    const group = page
+      .locator('.oxd-input-group')
+      .filter({ has: page.locator('label', { hasText: new RegExp(`^${label}$`) }) });
+    this.trigger = group.locator('.oxd-select-text');
+    this.selectedText = group.locator('.oxd-select-text-input');
+    this.listbox = page.getByRole('listbox');
+    this.options = this.listbox.getByRole('option');
+  }
+
+  /** Returns the selectable options, without the "-- Select --" placeholder. */
+  async readOptions() {
+    return this.step(`Read the "${this.label}" options`, async () => {
+      await this.trigger.click();
+      await expect(this.options.first()).toBeVisible();
+      const options = (await this.options.allInnerTexts())
+        .map((text) => text.trim())
+        .filter((text) => text !== PLACEHOLDER_OPTION);
+      await this.page.keyboard.press('Escape');
+      await expect(this.options).toHaveCount(0);
+      return options;
+    });
+  }
+
+  async choose(option) {
+    await this.step(`Choose "${option}" in "${this.label}"`, async () => {
+      await this.trigger.click();
+      await this.listbox.getByRole('option', { name: option, exact: true }).click();
+      await expect(this.selectedText).toHaveText(option);
+    });
+  }
+}

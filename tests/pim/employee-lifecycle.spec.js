@@ -16,14 +16,15 @@ test.describe('HRMS Employee Lifecycle', () => {
     await allure.severity(allure.Severity.CRITICAL);
 
     const employee = buildEmployee();
-    const update = buildEmployeeUpdate();
     await allure.attachment(
       'Employee test data',
-      JSON.stringify({ created: employee, update }, null, 2),
+      JSON.stringify(employee, null, 2),
       'application/json',
     );
     let employeeId;
     let empNumber;
+    let update;
+    let updatedEmployee;
 
     await test.step('1. Login as Admin', async () => {
       // The setup project logs in through the UI and saves the session;
@@ -53,17 +54,30 @@ test.describe('HRMS Employee Lifecycle', () => {
       await employeeListPage.expectSingleResult({ ...employee, employeeId });
     });
 
-    const updatedEmployee = { ...employee, ...update, employeeId };
-
     await test.step('4. Update employee details', async () => {
       await employeeListPage.openEmployee(employeeId);
       await personalDetailsPage.waitForEmployee(employeeId);
-      await personalDetailsPage.updateName(update);
+      // Nationalities are read from the page because admins can edit that list.
+      const nationalities = await personalDetailsPage.readNationalityOptions();
+      update = buildEmployeeUpdate({ nationalities });
+      updatedEmployee = {
+        ...employee,
+        firstName: update.firstName,
+        lastName: update.lastName,
+        employeeId,
+      };
+      await allure.attachment(
+        'Employee update data',
+        JSON.stringify(update, null, 2),
+        'application/json',
+      );
+      await personalDetailsPage.updateEmployee(update);
     });
 
     await test.step('5. Verify update', async () => {
       await personalDetailsPage.reload();
       await personalDetailsPage.expectEmployeeDetails(updatedEmployee);
+      await personalDetailsPage.expectPersonalDetails(update.personalDetails);
       await employeeListPage.open();
       await employeeListPage.searchByEmployeeId(employeeId);
       await employeeListPage.expectSingleResult(updatedEmployee);
