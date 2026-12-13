@@ -43,6 +43,9 @@ starts logged out and checks that the Admin can log in through the login form.
 | ESLint (+ `eslint-plugin-playwright`) and Prettier                              | Code quality and formatting                              |
 | GitHub Actions                                                                  | CI with the Allure report as a downloadable artifact     |
 
+The code is written as **ES modules** (`"type": "module"` in `package.json`):
+`import`/`export` everywhere, with `.js` extensions on relative imports.
+
 ---
 
 ## Prerequisites
@@ -210,7 +213,7 @@ push (and on demand):
   - Anyone can change data on the demo site at any time. In one observed run, another user deleted our employee between creating and searching it; the cleanup's delete call then returned 404.
   - Retries (1 locally, 2 in CI) absorb this. Unique names and searching by ID keep our records separate from everyone else's.
   - The demo site may also be reset at any time and can be slow, so timeouts are generous and the tests run on a single worker.
-- **Employee ID collisions.** The test reads the next free ID and saves straight away. If another user takes the same ID in between, the save would fail (Employee IDs are unique) and the retry would create a new employee. This has not been observed in practice.
+- **Employee ID collisions.** The test saves the Employee ID that OrangeHRM pre-fills. On the shared demo that ID is occasionally already taken (by another user, or after data changes on the site). OrangeHRM then shows "Employee Id already exists" and does not save, so the test fails waiting for the "Successfully Saved" toast. This has been observed. The retry opens a fresh form with a new ID and passes.
 - **Step 1** uses the session created by the setup login rather than filling in the login form again. The form is covered by `login.spec.js`.
 - **"Update employee details"** is implemented as changing the middle and last name. These fields are visible both on Personal Details and in the Employee List search results, so the update can be verified in both places.
 - **"No records"** means all three of these: the "No Records Found" info toast, the "No Records Found" label, and an empty results table.
