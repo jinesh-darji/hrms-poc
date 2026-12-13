@@ -1,6 +1,8 @@
 const { expect } = require('@playwright/test');
 const { BasePage } = require('../BasePage');
 const { SideMenu } = require('../components/SideMenu');
+const { Toast } = require('../components/Toast');
+const { ConfirmDialog } = require('../components/ConfirmDialog');
 
 const EMPLOYEES_API = '/api/v2/pim/employees';
 
@@ -8,6 +10,8 @@ class EmployeeListPage extends BasePage {
   constructor(page) {
     super(page);
     this.sideMenu = new SideMenu(page);
+    this.toast = new Toast(page);
+    this.confirmDialog = new ConfirmDialog(page);
     this.employeeListTab = page.getByRole('link', { name: 'Employee List' });
     this.heading = page.getByRole('heading', { name: 'Employee Information' });
     this.employeeIdInput = this.inputByLabel('Employee Id');
@@ -57,14 +61,37 @@ class EmployeeListPage extends BasePage {
     return row.getByRole('cell').nth(index);
   }
 
+  resultRowFor(employeeId) {
+    return this.resultRows.filter({
+      has: this.page.getByRole('cell', { name: employeeId, exact: true }),
+    });
+  }
+
   /** Opens the employee's Personal Details from a search result row. */
   async openEmployee(employeeId) {
     await this.step(`Open Employee ID ${employeeId} from the results`, async () => {
-      const row = this.resultRows.filter({
-        has: this.page.getByRole('cell', { name: employeeId, exact: true }),
-      });
-      await row.click();
+      await this.resultRowFor(employeeId).click();
       await expect(this.page).toHaveURL(/\/pim\/viewPersonalDetails\/empNumber\/\d+$/);
+    });
+  }
+
+  /** Deletes the employee with the trash icon on its result row. */
+  async deleteEmployee(employeeId) {
+    await this.step(`Delete Employee ID ${employeeId} from the results`, async () => {
+      await this.resultRowFor(employeeId)
+        .getByRole('button')
+        .filter({ has: this.page.locator('i.bi-trash') })
+        .click();
+      await this.confirmDialog.confirmDelete();
+      await this.toast.expectSuccess('Successfully Deleted');
+    });
+  }
+
+  async expectNoRecords(employeeId) {
+    await this.step(`Verify no records are found for Employee ID ${employeeId}`, async () => {
+      await this.toast.expectInfo('No Records Found');
+      await expect(this.recordCount).toHaveText('No Records Found');
+      await expect(this.resultRows).toHaveCount(0);
     });
   }
 
