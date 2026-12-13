@@ -23,5 +23,8 @@
   "license": "UNLICENSED",
   "devDependencies": {
     "@playwright/test": "^1.66.0"
+  },
+  "dependencies": {
+    "dotenv": "^18.0.10"
   }
 }
