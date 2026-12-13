@@ -47,7 +47,7 @@ The code is written as **ES modules** (`"type": "module"` in `package.json`):
 
 ## Prerequisites
 
-- **Node.js 18+** (developed on Node 24)
+- **Node.js 20.19+, 22.13+ or 24+** (developed on Node 24). Older versions are not supported by Playwright, ESLint and Faker.
 - **Java 8+** — only needed to generate the Allure HTML report (the Allure 2 CLI runs on Java)
 - Internet access to the public OrangeHRM demo site
 
