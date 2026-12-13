@@ -39,11 +39,8 @@ module.exports = [
       'playwright/no-page-pause': 'error',
       'playwright/no-focused-test': 'error',
       'playwright/prefer-web-first-assertions': 'error',
-      // Assertions live in page-object helpers too, called from tests.
-      'playwright/expect-expect': [
-        'error',
-        { assertFunctionNames: ['expect*', 'verify*', 'assert*'] },
-      ],
+      // Page objects expose assertions as expectXxx() methods, e.g. dashboardPage.expectLoaded().
+      'playwright/expect-expect': ['error', { assertFunctionPatterns: ['^expect[A-Z]\\w*$'] }],
     },
   },
   prettier,
