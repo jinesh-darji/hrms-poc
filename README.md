@@ -25,7 +25,7 @@ and each one shows up as a step in the Allure report.
 | 4      | Update employee details                      | `4. Update employee details`                                         | First and last name changed; driver's license number, license expiry date, nationality, marital status, date of birth and gender filled in (Faker data); "Successfully Updated" toast |
 | 5      | Verify update                                | `5. Verify update`                                                   | After a page reload, every new value is shown; the new names also appear in a fresh search                                                                                            |
 | 6      | Delete employee                              | `6. Delete employee`                                                 | Trash icon → "Are you Sure?" → "Yes, Delete"; "Successfully Deleted" toast                                                                                                            |
-| 7 / V2 | **Search after deletion returns no records** | `7. Search after deletion (Validation 2…)`                           | Fresh search by the same ID shows the "No Records Found" toast and label, and the results table has **0 rows**                                                                        |
+| 7 / V2 | **Search after deletion returns no records** | `7. Search after deletion (Validation 2…)`                           | Fresh search by the same ID **plus the employee's unique name** shows the "No Records Found" toast and label, and the results table has **0 rows**                                    |
 
 A separate login test ([`tests/auth/login.spec.js`](tests/auth/login.spec.js))
 starts logged out and checks that the Admin can log in through the login form.
@@ -221,4 +221,5 @@ push (and on demand):
 - **Step 1** uses the session created by the setup login rather than filling in the login form again. The form is covered by `login.spec.js`.
 - **"Update employee details"** is implemented as changing the first and last name and filling in the Personal Details fields: driver's license number, license expiry date, nationality, marital status, date of birth and gender. The new names are checked on Personal Details and in the Employee List search results; the other fields are checked on Personal Details after a reload, since the list does not show them.
 - **"No records"** means all three of these: the "No Records Found" info toast, the "No Records Found" label, and an empty results table.
+- **Employee IDs get reused** on the shared demo site: right after our delete, another user created a different employee with the same ID (seen in CI). Step 7 therefore searches by ID **and** our unique name. Our deleted employee must not be found, and someone else holding the reused ID does not match.
 - **Browser:** Chromium only, for this POC. Firefox and WebKit can be added as extra projects in `playwright.config.js`.
