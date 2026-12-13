@@ -23,17 +23,26 @@ class EmployeeListPage extends BasePage {
       await this.sideMenu.openModule('PIM');
       await this.employeeListTab.click();
       await expect(this.heading).toBeVisible();
+      // The page loads the full employee list on open. Let that finish first,
+      // otherwise its late response can overwrite the results of a search.
+      await expect(this.recordCount).toHaveText(/Records? Found/);
+      await expect(this.tableLoader).toBeHidden();
     });
   }
 
   async searchByEmployeeId(employeeId) {
     await this.step(`Search employees by Employee ID ${employeeId}`, async () => {
       await this.employeeIdInput.fill(employeeId);
-      // Wait for the list API call this search triggers, not a fixed delay.
-      const searchResponse = this.page.waitForResponse(
-        (response) =>
-          response.url().includes(EMPLOYEES_API) && response.request().method() === 'GET',
-      );
+      // Wait for the list API response to this search (its query carries the
+      // Employee ID), not a fixed delay and not some other list request.
+      const searchResponse = this.page.waitForResponse((response) => {
+        const url = new URL(response.url());
+        return (
+          url.pathname.endsWith(EMPLOYEES_API) &&
+          response.request().method() === 'GET' &&
+          [...url.searchParams.values()].includes(employeeId)
+        );
+      });
       await this.searchButton.click();
       expect((await searchResponse).ok(), 'Employee search request should succeed').toBe(true);
       await expect(this.tableLoader).toBeHidden();
