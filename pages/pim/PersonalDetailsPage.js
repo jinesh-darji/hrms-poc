@@ -38,13 +38,13 @@ export class PersonalDetailsPage extends BasePage {
     return this.dateOfBirthInput.getAttribute('placeholder');
   }
 
-  async readNationalityOptions() {
-    return this.nationalityDropdown.readOptions();
-  }
-
-  /** Updates first and last name and the Personal Details fields, then saves. */
-  async updateEmployee({ firstName, lastName, personalDetails }) {
-    await this.step(
+  /**
+   * Updates first and last name and the Personal Details fields, then saves.
+   * Nationality is chosen with `pickNationality` from the options the
+   * dropdown shows; the chosen value is returned.
+   */
+  async updateEmployee({ firstName, lastName, personalDetails }, { pickNationality }) {
+    return this.step(
       `Update employee to "${firstName} ${lastName}" with personal details`,
       async () => {
         const datePattern = await this.readDatePattern();
@@ -66,13 +66,14 @@ export class PersonalDetailsPage extends BasePage {
           this.dateOfBirthInput,
           formatDate(personalDetails.dateOfBirth, datePattern),
         );
-        await this.nationalityDropdown.choose(personalDetails.nationality);
+        const nationality = await this.nationalityDropdown.chooseFrom(pickNationality);
         await this.maritalStatusDropdown.choose(personalDetails.maritalStatus);
         // The radio input itself is hidden; its visible label is what a user clicks.
         await this.clickRadio(gender, this.personalDetailsForm.getByText(gender, { exact: true }));
         await expect(this.genderRadio(gender), `Gender "${gender}" is selected`).toBeChecked();
         await this.clickButton('Save', this.saveButton);
         await this.toast.expectSuccess('Successfully Updated');
+        return nationality;
       },
     );
   }

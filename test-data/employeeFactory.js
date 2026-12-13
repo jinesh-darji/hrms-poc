@@ -38,10 +38,11 @@ const GENDERS = ['Male', 'Female'];
  * the Personal Details fields. The "Upd" marker and a fresh unique tag
  * guarantee the names differ from the original values.
  *
- * `nationalities` are the options read from the Nationality dropdown at run
- * time, because an admin can edit that list on the shared demo site.
+ * Nationality is not chosen here: an admin can edit that list on the shared
+ * demo site, so it is picked with `pickNationality` from the options the
+ * dropdown shows while the form is filled in.
  */
-export function buildEmployeeUpdate({ nationalities }) {
+export function buildEmployeeUpdate() {
   const tag = uniqueTag();
   return {
     firstName: `${cleanName(faker.person.firstName())}Upd`.slice(0, MAX_NAME_LENGTH),
@@ -49,10 +50,14 @@ export function buildEmployeeUpdate({ nationalities }) {
     personalDetails: {
       driverLicenseNumber: faker.string.alphanumeric({ length: 10, casing: 'upper' }),
       licenseExpiryDate: faker.date.future({ years: 5 }),
-      nationality: faker.helpers.arrayElement(nationalities),
       maritalStatus: faker.helpers.arrayElement(MARITAL_STATUSES),
       dateOfBirth: faker.date.birthdate({ mode: 'age', min: 21, max: 60 }),
       gender: faker.helpers.arrayElement(GENDERS),
     },
   };
+}
+
+/** Picks a random nationality from the options the dropdown shows. */
+export function pickNationality(options) {
+  return faker.helpers.arrayElement(options);
 }

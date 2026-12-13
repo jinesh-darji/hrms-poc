@@ -1,6 +1,10 @@
 import * as allure from 'allure-js-commons';
 import { test, expect } from '../../fixtures/baseTest.js';
-import { buildEmployee, buildEmployeeUpdate } from '../../test-data/employeeFactory.js';
+import {
+  buildEmployee,
+  buildEmployeeUpdate,
+  pickNationality,
+} from '../../test-data/employeeFactory.js';
 
 test.describe('HRMS Employee Lifecycle', () => {
   test('Admin creates, searches, updates and deletes an employee record', async ({
@@ -57,9 +61,12 @@ test.describe('HRMS Employee Lifecycle', () => {
     await test.step('4. Update employee details', async () => {
       await employeeListPage.openEmployee(employeeId);
       await personalDetailsPage.waitForEmployee(employeeId);
-      // Nationalities are read from the page because admins can edit that list.
-      const nationalities = await personalDetailsPage.readNationalityOptions();
-      update = buildEmployeeUpdate({ nationalities });
+      update = buildEmployeeUpdate();
+      // Admins can edit the nationality list, so it is picked from the options
+      // the dropdown shows while the form is filled in.
+      update.personalDetails.nationality = await personalDetailsPage.updateEmployee(update, {
+        pickNationality,
+      });
       updatedEmployee = {
         ...employee,
         firstName: update.firstName,
@@ -71,7 +78,6 @@ test.describe('HRMS Employee Lifecycle', () => {
         JSON.stringify(update, null, 2),
         'application/json',
       );
-      await personalDetailsPage.updateEmployee(update);
     });
 
     await test.step('5. Verify update', async () => {
