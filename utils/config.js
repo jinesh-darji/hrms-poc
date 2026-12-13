@@ -25,6 +25,7 @@ const config = Object.freeze({
     password: readSetting('ADMIN_PASSWORD'),
   }),
   logLevel: readSetting('LOG_LEVEL').toLowerCase(),
+  adminAuthFile: path.resolve(__dirname, '..', '.auth', 'admin.json'),
   isCI: Boolean(process.env.CI),
 });
 
