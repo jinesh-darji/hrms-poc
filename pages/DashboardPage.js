@@ -10,12 +10,6 @@ export class DashboardPage extends BasePage {
     this.loggedInUserName = page.locator('.oxd-userdropdown-name');
   }
 
-  async open() {
-    await this.step('Open the dashboard', async () => {
-      await this.page.goto(DashboardPage.PATH);
-    });
-  }
-
   async expectLoaded() {
     await this.step('Verify the dashboard is displayed', async () => {
       await expect(this.page, 'URL is the Dashboard page').toHaveURL(

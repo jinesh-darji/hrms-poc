@@ -10,6 +10,7 @@ import { formatDate } from '../../utils/dateFormat.js';
 
 test.describe('HRMS Employee Lifecycle', () => {
   test('Admin creates, searches, updates and deletes an employee record', async ({
+    loginPage,
     dashboardPage,
     addEmployeePage,
     personalDetailsPage,
@@ -31,9 +32,8 @@ test.describe('HRMS Employee Lifecycle', () => {
     // Attach the data in `finally`, so the report shows it even if a step fails.
     try {
       await test.step('1. Login as Admin', async () => {
-        // The setup project logs in through the UI and saves the session;
-        // here we confirm that session lands an Admin on the dashboard.
-        await dashboardPage.open();
+        await loginPage.open();
+        await loginPage.loginAsAdmin();
         await dashboardPage.expectLoaded();
       });
 

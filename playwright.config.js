@@ -46,17 +46,8 @@ export default defineConfig({
   },
   projects: [
     {
-      name: 'setup',
-      testMatch: /.*\.setup\.js/,
-      use: desktopChrome,
-    },
-    {
       name: 'chromium',
-      dependencies: ['setup'],
-      use: {
-        ...desktopChrome,
-        storageState: config.adminAuthFile,
-      },
+      use: desktopChrome,
     },
   ],
 });

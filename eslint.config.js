@@ -11,7 +11,6 @@ export default [
       'playwright-report/',
       'allure-results/',
       'allure-report/',
-      '.auth/',
     ],
   },
   js.configs.recommended,
