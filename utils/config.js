@@ -11,7 +11,8 @@ const DEFAULTS = {
 };
 
 function readSetting(name) {
-  const value = (process.env[name] ?? DEFAULTS[name] ?? '').trim();
+  // An unset or blank variable falls back to the default.
+  const value = (process.env[name]?.trim() || DEFAULTS[name] || '').trim();
   if (!value) {
     throw new Error(`Missing required setting "${name}". Add it to .env (see .env.example).`);
   }
