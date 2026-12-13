@@ -1,7 +1,7 @@
 const { expect } = require('@playwright/test');
 const { BasePage } = require('../BasePage');
 
-/** OrangeHRM's toast notifications, e.g. "Successfully Saved". */
+/** OrangeHRM's toast notifications, e.g. "Successfully Saved" or "No Records Found". */
 class Toast extends BasePage {
   constructor(page) {
     super(page);
@@ -9,10 +9,18 @@ class Toast extends BasePage {
   }
 
   async expectSuccess(message) {
-    await this.step(`Verify success toast "${message}"`, async () => {
+    await this.expectToast('success', message);
+  }
+
+  async expectInfo(message) {
+    await this.expectToast('info', message);
+  }
+
+  async expectToast(type, message) {
+    await this.step(`Verify ${type} toast "${message}"`, async () => {
       const toast = this.toasts.filter({ hasText: message });
       await expect(toast).toBeVisible();
-      await expect(toast).toHaveClass(/oxd-toast--success/);
+      await expect(toast).toHaveClass(new RegExp(`oxd-toast--${type}`));
     });
   }
 }
