@@ -74,18 +74,6 @@ export class PersonalDetailsPage extends BasePage {
     });
   }
 
-  async updateName({ middleName, lastName }) {
-    await this.step(
-      `Update middle name to "${middleName}" and last name to "${lastName}"`,
-      async () => {
-        await this.middleNameInput.fill(middleName);
-        await this.lastNameInput.fill(lastName);
-        await this.saveButton.click();
-        await this.toast.expectSuccess('Successfully Updated');
-      },
-    );
-  }
-
   async reload() {
     await this.step('Reload Personal Details from the server', async () => {
       await this.page.reload();

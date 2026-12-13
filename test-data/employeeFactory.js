@@ -29,14 +29,30 @@ export function buildEmployee(overrides = {}) {
   };
 }
 
+// Fixed by OrangeHRM itself (not configurable by an admin).
+const MARITAL_STATUSES = ['Single', 'Married', 'Other'];
+const GENDERS = ['Male', 'Female'];
+
 /**
- * Builds new values for the name fields an update changes. The "Upd" marker
- * and a fresh unique tag guarantee they differ from the original values.
+ * Builds the values the update step changes: a new first and last name and
+ * the Personal Details fields. The "Upd" marker and a fresh unique tag
+ * guarantee the names differ from the original values.
+ *
+ * `nationalities` are the options read from the Nationality dropdown at run
+ * time, because an admin can edit that list on the shared demo site.
  */
-export function buildEmployeeUpdate() {
+export function buildEmployeeUpdate({ nationalities }) {
   const tag = uniqueTag();
   return {
-    middleName: `${cleanName(faker.person.middleName())}Upd`.slice(0, MAX_NAME_LENGTH),
+    firstName: `${cleanName(faker.person.firstName())}Upd`.slice(0, MAX_NAME_LENGTH),
     lastName: `${cleanName(faker.person.lastName())}Upd${tag}`.slice(0, MAX_NAME_LENGTH),
+    personalDetails: {
+      driverLicenseNumber: faker.string.alphanumeric({ length: 10, casing: 'upper' }),
+      licenseExpiryDate: faker.date.future({ years: 5 }),
+      nationality: faker.helpers.arrayElement(nationalities),
+      maritalStatus: faker.helpers.arrayElement(MARITAL_STATUSES),
+      dateOfBirth: faker.date.birthdate({ mode: 'age', min: 21, max: 60 }),
+      gender: faker.helpers.arrayElement(GENDERS),
+    },
   };
 }
