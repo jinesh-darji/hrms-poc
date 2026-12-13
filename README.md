@@ -16,19 +16,16 @@ Every step and validation from the scenario document is a named `test.step` in
 [`tests/pim/employee-lifecycle.spec.js`](tests/pim/employee-lifecycle.spec.js),
 and each one shows up as a step in the Allure report.
 
-| #      | Scenario step / validation                   | Where it is automated                                                | What is asserted                                                                                                                                                                      |
-| ------ | -------------------------------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1      | Login as Admin                               | `1. Login as Admin` (+ [`tests/auth.setup.js`](tests/auth.setup.js)) | Dashboard URL, heading and logged-in user are shown                                                                                                                                   |
-| 2      | Create employee                              | `2. Create employee`                                                 | "Successfully Saved" toast; redirect to Personal Details                                                                                                                              |
-| V1     | **Employee ID is generated dynamically**     | `Validation 1: …`                                                    | ID is read from the form (never typed by the test), is non-empty and digits-only, and the same ID is shown on Personal Details after saving                                           |
-| 3      | Search employee                              | `3. Search employee`                                                 | Search by the generated ID returns exactly one row with the correct ID, first + middle name and last name                                                                             |
-| 4      | Update employee details                      | `4. Update employee details`                                         | First and last name changed; driver's license number, license expiry date, nationality, marital status, date of birth and gender filled in (Faker data); "Successfully Updated" toast |
-| 5      | Verify update                                | `5. Verify update`                                                   | After a page reload, every new value is shown; the new names also appear in a fresh search                                                                                            |
-| 6      | Delete employee                              | `6. Delete employee`                                                 | Trash icon → "Are you Sure?" → "Yes, Delete"; "Successfully Deleted" toast                                                                                                            |
-| 7 / V2 | **Search after deletion returns no records** | `7. Search after deletion (Validation 2…)`                           | Fresh search by the same ID **plus the employee's unique name** shows the "No Records Found" toast and label, and the results table has **0 rows**                                    |
-
-A separate login test ([`tests/auth/login.spec.js`](tests/auth/login.spec.js))
-starts logged out and checks that the Admin can log in through the login form.
+| #      | Scenario step / validation                   | Where it is automated                      | What is asserted                                                                                                                                                                      |
+| ------ | -------------------------------------------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1      | Login as Admin                               | `1. Login as Admin`                        | Username and password entered on the login page (password masked as `********`), Login clicked; Dashboard URL, heading and logged-in user are shown                                   |
+| 2      | Create employee                              | `2. Create employee`                       | "Successfully Saved" toast; redirect to Personal Details                                                                                                                              |
+| V1     | **Employee ID is generated dynamically**     | `Validation 1: …`                          | ID is read from the form (never typed by the test), is non-empty and digits-only, and the same ID is shown on Personal Details after saving                                           |
+| 3      | Search employee                              | `3. Search employee`                       | Search by the generated ID returns exactly one row with the correct ID, first + middle name and last name                                                                             |
+| 4      | Update employee details                      | `4. Update employee details`               | First and last name changed; driver's license number, license expiry date, nationality, marital status, date of birth and gender filled in (Faker data); "Successfully Updated" toast |
+| 5      | Verify update                                | `5. Verify update`                         | After a page reload, every new value is shown; the new names also appear in a fresh search                                                                                            |
+| 6      | Delete employee                              | `6. Delete employee`                       | Trash icon → "Are you Sure?" → "Yes, Delete"; "Successfully Deleted" toast                                                                                                            |
+| 7 / V2 | **Search after deletion returns no records** | `7. Search after deletion (Validation 2…)` | Fresh search by the same ID **plus the employee's unique name** shows the "No Records Found" toast and label, and the results table has **0 rows**                                    |
 
 ---
 
@@ -85,7 +82,6 @@ Copy-Item .env.example .env     # Windows PowerShell
 | Command                                 | What it does                            |
 | --------------------------------------- | --------------------------------------- |
 | `npm test`                              | Run the whole suite headless (Chromium) |
-| `npx playwright test tests/pim`         | Run only the employee lifecycle test    |
 | `npm run test:headed`                   | Run with a visible browser              |
 | `npm run test:debug`                    | Run in the Playwright Inspector         |
 | `npm run lint` / `npm run format:check` | Static checks                           |
@@ -134,9 +130,7 @@ Playwright's own HTML report is also written to `playwright-report/`
 │   └── pim/                      # AddEmployeePage, EmployeeListPage, PersonalDetailsPage
 ├── test-data/employeeFactory.js  # unique employee / update data (Faker)
 ├── tests/
-│   ├── auth.setup.js             # logs in once, saves the Admin session
-│   ├── auth/login.spec.js
-│   └── pim/employee-lifecycle.spec.js
+│   └── pim/employee-lifecycle.spec.js  # the full scenario, steps 1–7
 ├── utils/config.js               # .env + defaults
 ├── utils/logger.js               # structured JSON logger
 ├── utils/dateFormat.js           # formats dates in the site's date pattern
@@ -177,9 +171,9 @@ Playwright's own HTML report is also written to `playwright-report/`
 
 ### Authentication
 
-- A Playwright `setup` project logs in through the UI once and saves the session to `.auth/admin.json` (git-ignored).
-- The lifecycle test reuses that session, and its step 1 verifies the Admin lands on the dashboard.
-- The login form itself is tested separately in `login.spec.js`, which starts logged out.
+- Step 1 logs in through the UI, as the scenario describes: it opens the login page, enters the username and password, clicks Login and checks the dashboard.
+- The credentials come from `.env` (defaults: the public demo account). The password is entered with `masked: true`, so it never appears in the report or the log.
+- No session is saved between runs, so every run starts logged out and covers the login form.
 
 ### Test-data cleanup
 
@@ -221,7 +215,6 @@ push (and on demand):
   - Retries (1 locally, 2 in CI) absorb this. Unique names and searching by ID keep our records separate from everyone else's.
   - The demo site may also be reset at any time and can be slow, so timeouts are generous and the tests run on a single worker.
 - **Employee ID collisions.** The test saves the Employee ID that OrangeHRM pre-fills. On the shared demo that ID is occasionally already taken (by another user, or after data changes on the site). OrangeHRM then shows "Employee Id already exists" and does not save, so the test fails waiting for the "Successfully Saved" toast. This has been observed. The retry opens a fresh form with a new ID and passes.
-- **Step 1** uses the session created by the setup login rather than filling in the login form again. The form is covered by `login.spec.js`.
 - **"Update employee details"** is implemented as changing the first and last name and filling in the Personal Details fields: driver's license number, license expiry date, nationality, marital status, date of birth and gender. The new names are checked on Personal Details and in the Employee List search results; the other fields are checked on Personal Details after a reload, since the list does not show them.
 - **"No records"** means all three of these: the "No Records Found" info toast, the "No Records Found" label, and an empty results table.
 - **Employee IDs get reused** on the shared demo site: right after our delete, another user created a different employee with the same ID (seen in CI). Step 7 therefore searches by ID **and** our unique name. Our deleted employee must not be found, and someone else holding the reused ID does not match.
