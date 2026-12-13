@@ -1,12 +1,12 @@
-const os = require('os');
-const { defineConfig, devices } = require('@playwright/test');
-const config = require('./utils/config');
-const allureCategories = require('./config/allure-categories');
+import os from 'node:os';
+import { defineConfig, devices } from '@playwright/test';
+import config from './utils/config.js';
+import allureCategories from './config/allure-categories.js';
 
 // Desktop Chrome with a larger viewport, so OrangeHRM shows its full desktop layout.
 const desktopChrome = { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } };
 
-module.exports = defineConfig({
+export default defineConfig({
   testDir: './tests',
   timeout: 120_000,
   expect: { timeout: 15_000 },

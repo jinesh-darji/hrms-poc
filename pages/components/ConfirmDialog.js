@@ -1,8 +1,8 @@
-const { expect } = require('@playwright/test');
-const { BasePage } = require('../BasePage');
+import { expect } from '@playwright/test';
+import { BasePage } from '../BasePage.js';
 
 /** OrangeHRM's "Are you Sure?" confirmation dialog shown before deleting. */
-class ConfirmDialog extends BasePage {
+export class ConfirmDialog extends BasePage {
   constructor(page) {
     super(page);
     this.title = page.getByText('Are you Sure?', { exact: true });
@@ -17,5 +17,3 @@ class ConfirmDialog extends BasePage {
     });
   }
 }
-
-module.exports = { ConfirmDialog };

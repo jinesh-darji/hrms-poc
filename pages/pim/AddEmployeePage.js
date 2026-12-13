@@ -1,11 +1,11 @@
-const { expect } = require('@playwright/test');
-const { BasePage } = require('../BasePage');
-const { SideMenu } = require('../components/SideMenu');
-const { Toast } = require('../components/Toast');
+import { expect } from '@playwright/test';
+import { BasePage } from '../BasePage.js';
+import { SideMenu } from '../components/SideMenu.js';
+import { Toast } from '../components/Toast.js';
 
 const PERSONAL_DETAILS_URL = /\/pim\/viewPersonalDetails\/empNumber\/(\d+)$/;
 
-class AddEmployeePage extends BasePage {
+export class AddEmployeePage extends BasePage {
   constructor(page) {
     super(page);
     this.sideMenu = new SideMenu(page);
@@ -60,5 +60,3 @@ class AddEmployeePage extends BasePage {
     });
   }
 }
-
-module.exports = { AddEmployeePage };

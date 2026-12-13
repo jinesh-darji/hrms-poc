@@ -1,8 +1,8 @@
-const { expect } = require('@playwright/test');
-const { BasePage } = require('../BasePage');
-const { Toast } = require('../components/Toast');
+import { expect } from '@playwright/test';
+import { BasePage } from '../BasePage.js';
+import { Toast } from '../components/Toast.js';
 
-class PersonalDetailsPage extends BasePage {
+export class PersonalDetailsPage extends BasePage {
   constructor(page) {
     super(page);
     this.toast = new Toast(page);
@@ -58,5 +58,3 @@ class PersonalDetailsPage extends BasePage {
     });
   }
 }
-
-module.exports = { PersonalDetailsPage };

@@ -1,6 +1,6 @@
-const allure = require('allure-js-commons');
-const { test, expect } = require('../../fixtures/baseTest');
-const { buildEmployee, buildEmployeeUpdate } = require('../../test-data/employeeFactory');
+import * as allure from 'allure-js-commons';
+import { test, expect } from '../../fixtures/baseTest.js';
+import { buildEmployee, buildEmployeeUpdate } from '../../test-data/employeeFactory.js';
 
 test.describe('HRMS Employee Lifecycle', () => {
   test('Admin creates, searches, updates and deletes an employee record', async ({

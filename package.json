@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "Playwright + Allure automation POC for the OrangeHRM employee lifecycle (create, search, update, delete)",
   "private": true,
-  "type": "commonjs",
+  "type": "module",
   "engines": {
     "node": ">=18"
   },
@@ -11,7 +11,7 @@
     "test": "playwright test",
     "test:headed": "playwright test --headed",
     "test:debug": "playwright test --debug",
-    "allure:clean": "node -e \"for (const d of ['allure-results','allure-report']) require('fs').rmSync(d,{recursive:true,force:true})\"",
+    "allure:clean": "node --input-type=module -e \"import { rmSync } from 'node:fs'; for (const d of ['allure-results', 'allure-report']) rmSync(d, { recursive: true, force: true });\"",
     "allure:generate": "allure generate allure-results --clean -o allure-report",
     "allure:open": "allure open allure-report",
     "report": "npm run allure:generate && npm run allure:open",

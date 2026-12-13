@@ -1,12 +1,12 @@
-const { expect } = require('@playwright/test');
-const { BasePage } = require('../BasePage');
-const { SideMenu } = require('../components/SideMenu');
-const { Toast } = require('../components/Toast');
-const { ConfirmDialog } = require('../components/ConfirmDialog');
+import { expect } from '@playwright/test';
+import { BasePage } from '../BasePage.js';
+import { SideMenu } from '../components/SideMenu.js';
+import { Toast } from '../components/Toast.js';
+import { ConfirmDialog } from '../components/ConfirmDialog.js';
 
 const EMPLOYEES_API = '/api/v2/pim/employees';
 
-class EmployeeListPage extends BasePage {
+export class EmployeeListPage extends BasePage {
   constructor(page) {
     super(page);
     this.sideMenu = new SideMenu(page);
@@ -108,5 +108,3 @@ class EmployeeListPage extends BasePage {
     });
   }
 }
-
-module.exports = { EmployeeListPage };

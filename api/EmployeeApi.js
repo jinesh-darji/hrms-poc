@@ -1,4 +1,4 @@
-const { createLogger } = require('../utils/logger');
+import { createLogger } from '../utils/logger.js';
 
 const EMPLOYEES_ENDPOINT = '/web/index.php/api/v2/pim/employees';
 
@@ -7,7 +7,7 @@ const EMPLOYEES_ENDPOINT = '/web/index.php/api/v2/pim/employees';
  * context's request client, so calls carry the logged-in Admin session.
  * Used only for test-data cleanup; the scenario itself is driven via the UI.
  */
-class EmployeeApi {
+export class EmployeeApi {
   constructor(request) {
     this.request = request;
     this.log = createLogger('EmployeeApi');
@@ -21,5 +21,3 @@ class EmployeeApi {
     return response;
   }
 }
-
-module.exports = { EmployeeApi };

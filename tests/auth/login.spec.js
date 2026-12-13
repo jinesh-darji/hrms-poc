@@ -1,5 +1,5 @@
-const allure = require('allure-js-commons');
-const { test } = require('../../fixtures/baseTest');
+import * as allure from 'allure-js-commons';
+import { test } from '../../fixtures/baseTest.js';
 
 test.describe('Authentication', () => {
   // This test exercises the login form itself, so start without the saved session.
