@@ -1,0 +1,64 @@
+const { expect } = require('@playwright/test');
+const { BasePage } = require('../BasePage');
+const { SideMenu } = require('../components/SideMenu');
+const { Toast } = require('../components/Toast');
+
+const PERSONAL_DETAILS_URL = /\/pim\/viewPersonalDetails\/empNumber\/(\d+)$/;
+
+class AddEmployeePage extends BasePage {
+  constructor(page) {
+    super(page);
+    this.sideMenu = new SideMenu(page);
+    this.toast = new Toast(page);
+    this.addEmployeeTab = page.getByRole('link', { name: 'Add Employee' });
+    this.heading = page.getByRole('heading', { name: 'Add Employee' });
+    this.firstNameInput = page.getByPlaceholder('First Name');
+    this.middleNameInput = page.getByPlaceholder('Middle Name');
+    this.lastNameInput = page.getByPlaceholder('Last Name');
+    this.employeeIdInput = this.inputByLabel('Employee Id');
+    this.saveButton = page.getByRole('button', { name: 'Save' });
+  }
+
+  async open() {
+    await this.step('Open PIM > Add Employee', async () => {
+      await this.sideMenu.openModule('PIM');
+      await this.addEmployeeTab.click();
+      await expect(this.heading).toBeVisible();
+    });
+  }
+
+  async fillEmployeeName({ firstName, middleName, lastName }) {
+    await this.step(`Enter employee name "${firstName} ${middleName} ${lastName}"`, async () => {
+      await this.firstNameInput.fill(firstName);
+      await this.middleNameInput.fill(middleName);
+      await this.lastNameInput.fill(lastName);
+    });
+  }
+
+  /** Returns the Employee ID that OrangeHRM pre-fills on the form. */
+  async readGeneratedEmployeeId() {
+    return this.step('Read the generated Employee ID', async () => {
+      await expect(this.employeeIdInput).not.toHaveValue('');
+      const employeeId = await this.employeeIdInput.inputValue();
+      this.log.info('Generated Employee ID captured', { employeeId });
+      return employeeId;
+    });
+  }
+
+  /**
+   * Saves the form and returns the internal `empNumber` from the Personal
+   * Details URL the app redirects to. It is used for API cleanup.
+   */
+  async save() {
+    return this.step('Save the new employee', async () => {
+      await this.saveButton.click();
+      await this.toast.expectSuccess('Successfully Saved');
+      await expect(this.page).toHaveURL(PERSONAL_DETAILS_URL);
+      const empNumber = Number(this.page.url().match(PERSONAL_DETAILS_URL)[1]);
+      this.log.info('Employee saved', { empNumber });
+      return empNumber;
+    });
+  }
+}
+
+module.exports = { AddEmployeePage };

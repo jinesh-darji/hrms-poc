@@ -12,6 +12,17 @@ class BasePage {
     this.log = createLogger(this.constructor.name);
   }
 
+  /**
+   * OrangeHRM inputs are not linked to their labels for accessibility, so
+   * find the input inside the form group whose label text matches exactly.
+   */
+  inputByLabel(labelText) {
+    return this.page
+      .locator('.oxd-input-group')
+      .filter({ has: this.page.locator('label', { hasText: new RegExp(`^${labelText}$`) }) })
+      .locator('input');
+  }
+
   async step(title, body) {
     return test.step(
       title,
