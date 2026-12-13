@@ -1,7 +1,11 @@
-const path = require('path');
-const dotenv = require('dotenv');
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import dotenv from 'dotenv';
 
-dotenv.config({ path: path.resolve(__dirname, '..', '.env'), quiet: true });
+// ES modules have no __dirname; resolve paths from the project root instead.
+const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+
+dotenv.config({ path: path.join(projectRoot, '.env'), quiet: true });
 
 const DEFAULTS = {
   BASE_URL: 'https://opensource-demo.orangehrmlive.com',
@@ -26,8 +30,8 @@ const config = Object.freeze({
     password: readSetting('ADMIN_PASSWORD'),
   }),
   logLevel: readSetting('LOG_LEVEL').toLowerCase(),
-  adminAuthFile: path.resolve(__dirname, '..', '.auth', 'admin.json'),
+  adminAuthFile: path.join(projectRoot, '.auth', 'admin.json'),
   isCI: Boolean(process.env.CI),
 });
 
-module.exports = config;
+export default config;

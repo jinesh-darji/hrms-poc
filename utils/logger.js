@@ -1,4 +1,4 @@
-const config = require('./config');
+import config from './config.js';
 
 const LEVELS = Object.freeze({ error: 0, warn: 1, info: 2, debug: 3 });
 const activeLevel = LEVELS[config.logLevel] ?? LEVELS.info;
@@ -23,7 +23,7 @@ function write(level, scope, message, context) {
  * Each entry is one JSON line, so logs stay readable in the console and
  * in the stdout attachment Allure adds to every test.
  */
-function createLogger(scope) {
+export function createLogger(scope) {
   return Object.freeze({
     error: (message, context) => write('error', scope, message, context),
     warn: (message, context) => write('warn', scope, message, context),
@@ -31,5 +31,3 @@ function createLogger(scope) {
     debug: (message, context) => write('debug', scope, message, context),
   });
 }
-
-module.exports = { createLogger };

@@ -1,11 +1,11 @@
-const base = require('@playwright/test');
-const { LoginPage } = require('../pages/LoginPage');
-const { DashboardPage } = require('../pages/DashboardPage');
-const { AddEmployeePage } = require('../pages/pim/AddEmployeePage');
-const { PersonalDetailsPage } = require('../pages/pim/PersonalDetailsPage');
-const { EmployeeListPage } = require('../pages/pim/EmployeeListPage');
-const { EmployeeApi } = require('../api/EmployeeApi');
-const { createLogger } = require('../utils/logger');
+import { test as base, expect } from '@playwright/test';
+import { LoginPage } from '../pages/LoginPage.js';
+import { DashboardPage } from '../pages/DashboardPage.js';
+import { AddEmployeePage } from '../pages/pim/AddEmployeePage.js';
+import { PersonalDetailsPage } from '../pages/pim/PersonalDetailsPage.js';
+import { EmployeeListPage } from '../pages/pim/EmployeeListPage.js';
+import { EmployeeApi } from '../api/EmployeeApi.js';
+import { createLogger } from '../utils/logger.js';
 
 const log = createLogger('EmployeeCleanup');
 
@@ -13,7 +13,7 @@ const log = createLogger('EmployeeCleanup');
  * Extends Playwright's `test` with ready-made page objects, so specs ask for
  * `loginPage` or `dashboardPage` instead of constructing them by hand.
  */
-const test = base.test.extend({
+export const test = base.extend({
   loginPage: async ({ page }, use) => {
     await use(new LoginPage(page));
   },
@@ -55,4 +55,4 @@ const test = base.test.extend({
   },
 });
 
-module.exports = { test, expect: base.expect };
+export { expect };

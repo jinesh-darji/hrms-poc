@@ -4,7 +4,7 @@
  * The first matching category wins. Allure matches each regex against the
  * whole message, hence the leading `(?s).*`.
  */
-module.exports = [
+export default [
   {
     name: 'Demo site unavailable or slow (timeouts, network errors)',
     matchedStatuses: ['failed', 'broken'],

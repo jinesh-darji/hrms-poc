@@ -1,7 +1,7 @@
-const { expect } = require('@playwright/test');
-const { BasePage } = require('../BasePage');
+import { expect } from '@playwright/test';
+import { BasePage } from '../BasePage.js';
 
-class SideMenu extends BasePage {
+export class SideMenu extends BasePage {
   constructor(page) {
     super(page);
     this.panel = page.locator('aside');
@@ -15,5 +15,3 @@ class SideMenu extends BasePage {
     });
   }
 }
-
-module.exports = { SideMenu };

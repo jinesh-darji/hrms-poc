@@ -1,9 +1,9 @@
-const js = require('@eslint/js');
-const globals = require('globals');
-const playwright = require('eslint-plugin-playwright');
-const prettier = require('eslint-config-prettier');
+import js from '@eslint/js';
+import globals from 'globals';
+import playwright from 'eslint-plugin-playwright';
+import prettier from 'eslint-config-prettier';
 
-module.exports = [
+export default [
   {
     ignores: [
       'node_modules/',
@@ -19,7 +19,7 @@ module.exports = [
     files: ['**/*.js'],
     languageOptions: {
       ecmaVersion: 2023,
-      sourceType: 'commonjs',
+      sourceType: 'module',
       globals: { ...globals.node },
     },
     rules: {

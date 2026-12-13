@@ -1,8 +1,8 @@
-const { expect } = require('@playwright/test');
-const { BasePage } = require('./BasePage');
-const config = require('../utils/config');
+import { expect } from '@playwright/test';
+import { BasePage } from './BasePage.js';
+import config from '../utils/config.js';
 
-class LoginPage extends BasePage {
+export class LoginPage extends BasePage {
   static PATH = '/web/index.php/auth/login';
 
   constructor(page) {
@@ -32,5 +32,3 @@ class LoginPage extends BasePage {
     await this.login(config.admin.username, config.admin.password);
   }
 }
-
-module.exports = { LoginPage };

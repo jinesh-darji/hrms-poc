@@ -1,7 +1,7 @@
-const { expect } = require('@playwright/test');
-const { BasePage } = require('./BasePage');
+import { expect } from '@playwright/test';
+import { BasePage } from './BasePage.js';
 
-class DashboardPage extends BasePage {
+export class DashboardPage extends BasePage {
   static PATH = '/web/index.php/dashboard/index';
 
   constructor(page) {
@@ -24,5 +24,3 @@ class DashboardPage extends BasePage {
     });
   }
 }
-
-module.exports = { DashboardPage };

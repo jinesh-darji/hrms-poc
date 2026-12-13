@@ -1,8 +1,8 @@
-const { expect } = require('@playwright/test');
-const { BasePage } = require('../BasePage');
+import { expect } from '@playwright/test';
+import { BasePage } from '../BasePage.js';
 
 /** OrangeHRM's toast notifications, e.g. "Successfully Saved" or "No Records Found". */
-class Toast extends BasePage {
+export class Toast extends BasePage {
   constructor(page) {
     super(page);
     this.toasts = page.locator('.oxd-toast');
@@ -24,5 +24,3 @@ class Toast extends BasePage {
     });
   }
 }
-
-module.exports = { Toast };

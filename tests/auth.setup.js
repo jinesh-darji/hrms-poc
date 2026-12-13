@@ -1,5 +1,5 @@
-const { test: setup } = require('../fixtures/baseTest');
-const config = require('../utils/config');
+import { test as setup } from '../fixtures/baseTest.js';
+import config from '../utils/config.js';
 
 setup('authenticate as Admin and save the session', async ({ page, loginPage, dashboardPage }) => {
   await loginPage.open();
