@@ -3,6 +3,7 @@ const { LoginPage } = require('../pages/LoginPage');
 const { DashboardPage } = require('../pages/DashboardPage');
 const { AddEmployeePage } = require('../pages/pim/AddEmployeePage');
 const { PersonalDetailsPage } = require('../pages/pim/PersonalDetailsPage');
+const { EmployeeListPage } = require('../pages/pim/EmployeeListPage');
 const { EmployeeApi } = require('../api/EmployeeApi');
 const { createLogger } = require('../utils/logger');
 
@@ -24,6 +25,9 @@ const test = base.test.extend({
   },
   personalDetailsPage: async ({ page }, use) => {
     await use(new PersonalDetailsPage(page));
+  },
+  employeeListPage: async ({ page }, use) => {
+    await use(new EmployeeListPage(page));
   },
 
   /**

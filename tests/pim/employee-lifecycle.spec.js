@@ -7,6 +7,7 @@ test.describe('HRMS Employee Lifecycle', () => {
     dashboardPage,
     addEmployeePage,
     personalDetailsPage,
+    employeeListPage,
     employeeCleanup,
   }) => {
     await allure.epic('HRMS');
@@ -42,6 +43,12 @@ test.describe('HRMS Employee Lifecycle', () => {
       expect(employeeId, 'Employee ID should be pre-filled by the application').not.toBe('');
       expect(employeeId, 'Employee ID should contain digits only').toMatch(/^\d+$/);
       await personalDetailsPage.expectEmployeeDetails({ ...employee, employeeId });
+    });
+
+    await test.step('3. Search employee', async () => {
+      await employeeListPage.open();
+      await employeeListPage.searchByEmployeeId(employeeId);
+      await employeeListPage.expectSingleResult({ ...employee, employeeId });
     });
   });
 });
