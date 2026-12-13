@@ -27,8 +27,8 @@ and each one shows up as a step in the Allure report.
 | 6      | Delete employee                              | `6. Delete employee`                                                 | Trash icon → "Are you Sure?" → "Yes, Delete"; "Successfully Deleted" toast                                                                  |
 | 7 / V2 | **Search after deletion returns no records** | `7. Search after deletion (Validation 2…)`                           | Fresh search by the same ID shows the "No Records Found" toast and label, and the results table has **0 rows**                              |
 
-Additional login tests ([`tests/auth/login.spec.js`](tests/auth/login.spec.js)):
-valid Admin login, invalid password, and required-field validation.
+A separate login test ([`tests/auth/login.spec.js`](tests/auth/login.spec.js))
+starts logged out and checks that the Admin can log in through the login form.
 
 ---
 
