@@ -11,8 +11,6 @@ class LoginPage extends BasePage {
     this.usernameInput = page.getByPlaceholder('Username');
     this.passwordInput = page.getByPlaceholder('Password');
     this.loginButton = page.getByRole('button', { name: 'Login' });
-    this.errorAlert = page.getByRole('alert');
-    this.requiredFieldMessages = page.locator('.oxd-input-field-error-message');
   }
 
   async open() {
@@ -32,19 +30,6 @@ class LoginPage extends BasePage {
 
   async loginAsAdmin() {
     await this.login(config.admin.username, config.admin.password);
-  }
-
-  async expectErrorAlert(message) {
-    await this.step(`Verify login error "${message}"`, async () => {
-      await expect(this.errorAlert).toHaveText(message);
-      await expect(this.page).toHaveURL(new RegExp(`${LoginPage.PATH}$`));
-    });
-  }
-
-  async expectRequiredFieldErrors(fieldCount) {
-    await this.step(`Verify ${fieldCount} required-field messages`, async () => {
-      await expect(this.requiredFieldMessages).toHaveText(Array(fieldCount).fill('Required'));
-    });
   }
 }
 
