@@ -1,0 +1,27 @@
+{
+  "name": "hrms-poc",
+  "version": "1.0.0",
+  "description": "Playwright + Allure automation POC for the OrangeHRM employee lifecycle (create, search, update, delete)",
+  "private": true,
+  "type": "commonjs",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "playwright test"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jinesh-darji/hrms-poc.git"
+  },
+  "keywords": [
+    "playwright",
+    "allure",
+    "orangehrm",
+    "qa-automation"
+  ],
+  "license": "UNLICENSED",
+  "devDependencies": {
+    "@playwright/test": "^1.66.0"
+  }
+}
