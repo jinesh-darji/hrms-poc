@@ -45,10 +45,7 @@ export class AddEmployeePage extends BasePage {
     });
   }
 
-  /**
-   * Saves the form and returns the internal `empNumber` from the Personal
-   * Details URL the app redirects to. It is used for API cleanup.
-   */
+  /** Saves and returns the `empNumber` from the redirect URL (for API cleanup). */
   async save() {
     return this.step('Save the new employee', async () => {
       await this.clickButton('Save', this.saveButton);

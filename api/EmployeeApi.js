@@ -2,11 +2,7 @@ import { createLogger } from '../utils/logger.js';
 
 const EMPLOYEES_ENDPOINT = '/web/index.php/api/v2/pim/employees';
 
-/**
- * Thin wrapper over OrangeHRM's PIM REST API. It reuses the browser
- * context's request client, so calls carry the logged-in Admin session.
- * Used only for test-data cleanup; the scenario itself is driven via the UI.
- */
+/** OrangeHRM PIM API client (Admin session), used only for test-data cleanup. */
 export class EmployeeApi {
   constructor(request) {
     this.request = request;

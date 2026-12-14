@@ -1,21 +1,14 @@
 import { test } from '@playwright/test';
 import { createLogger } from '../utils/logger.js';
 
-/**
- * Shared behaviour for every page object: a scoped logger and a `step`
- * helper that wraps an action in `test.step`, so each page action shows up
- * as a named step in the Allure report and in the JSON log.
- */
+/** Base page object: scoped logger and `step` helper that reports each action. */
 export class BasePage {
   constructor(page) {
     this.page = page;
     this.log = createLogger(this.constructor.name);
   }
 
-  /**
-   * OrangeHRM inputs are not linked to their labels for accessibility, so
-   * find the input inside the form group whose label text matches exactly.
-   */
+  /** Finds an input by its form group's label (OrangeHRM labels aren't linked). */
   inputByLabel(labelText) {
     return this.page
       .locator('.oxd-input-group')
@@ -23,8 +16,7 @@ export class BasePage {
       .locator('input');
   }
 
-  // UI actions, each reported as its own named step. Masked values (passwords)
-  // are never shown in the report or the log.
+  // UI actions reported as named steps; masked values are never logged.
   async enterText(fieldName, input, value, { masked = false } = {}) {
     const shown = masked ? '********' : value;
     await this.step(`Entered "${shown}" in the "${fieldName}" field`, () => input.fill(value));

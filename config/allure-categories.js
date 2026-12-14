@@ -1,9 +1,4 @@
-/**
- * Allure groups failed tests into these categories on the Categories tab,
- * so a reader can tell a real defect from an environment problem at a glance.
- * The first matching category wins. Allure matches each regex against the
- * whole message, hence the leading `(?s).*`.
- */
+/** Allure failure categories; first match wins, `(?s).*` matches the whole message. */
 export default [
   {
     name: 'Demo site unavailable or slow (timeouts, network errors)',

@@ -28,8 +28,7 @@ export class EmployeeListPage extends BasePage {
       await this.sideMenu.openModule('PIM');
       await this.clickLink('Employee List', this.employeeListTab);
       await expect(this.heading, 'Employee Information heading is shown').toBeVisible();
-      // The page loads the full employee list on open. Let that finish first,
-      // otherwise its late response can overwrite the results of a search.
+      // Let the initial list load finish so it can't overwrite search results.
       await expect(this.recordCount, 'Initial employee list has loaded').toHaveText(
         /Records? Found/,
       );
@@ -37,11 +36,7 @@ export class EmployeeListPage extends BasePage {
     });
   }
 
-  /**
-   * Searches by Employee ID and, optionally, employee name. The name is typed
-   * without picking a suggestion, so it filters by text, which still works
-   * after the employee is deleted.
-   */
+  /** Searches by Employee ID and optional name (typed as text, no suggestion). */
   async searchByEmployeeId(employeeId, { name } = {}) {
     const title = name
       ? `Search employees by Employee ID ${employeeId} and name "${name}"`
@@ -51,8 +46,7 @@ export class EmployeeListPage extends BasePage {
         await this.enterText('Employee Name', this.employeeNameInput, name);
       }
       await this.enterText('Employee Id', this.employeeIdInput, employeeId);
-      // Wait for the list API response to this search (its query carries the
-      // Employee ID), not a fixed delay and not some other list request.
+      // Wait for this search's list API response (matched by Employee ID).
       const searchResponse = this.page.waitForResponse((response) => {
         const url = new URL(response.url());
         return (

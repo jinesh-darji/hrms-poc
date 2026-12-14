@@ -7,18 +7,12 @@ function cleanName(value) {
   return value.replace(/[^A-Za-z]/g, '').slice(0, MAX_NAME_LENGTH);
 }
 
-/**
- * A short, run-unique tag (base-36 timestamp plus random letters) appended to
- * the last name, so records created on the shared demo site never collide.
- */
+/** Run-unique tag appended to last names so records never collide. */
 function uniqueTag() {
   return `${Date.now().toString(36)}${faker.string.alpha({ length: 3, casing: 'lower' })}`;
 }
 
-/**
- * Builds a new employee with random, unique names. The Employee ID is not
- * part of the test data: OrangeHRM generates it and the test reads it.
- */
+/** Builds a new employee with random, unique names (OrangeHRM generates the ID). */
 export function buildEmployee(overrides = {}) {
   const tag = uniqueTag();
   return {
@@ -33,15 +27,7 @@ export function buildEmployee(overrides = {}) {
 const MARITAL_STATUSES = ['Single', 'Married', 'Other'];
 const GENDERS = ['Male', 'Female'];
 
-/**
- * Builds the values the update step changes: a new first and last name and
- * the Personal Details fields. The "Upd" marker and a fresh unique tag
- * guarantee the names differ from the original values.
- *
- * Nationality is not chosen here: an admin can edit that list on the shared
- * demo site, so it is picked with `pickNationality` from the options the
- * dropdown shows while the form is filled in.
- */
+/** Builds update values with names guaranteed to differ; nationality is picked in the form. */
 export function buildEmployeeUpdate() {
   const tag = uniqueTag();
   return {

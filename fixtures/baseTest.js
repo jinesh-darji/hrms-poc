@@ -9,10 +9,7 @@ import { createLogger } from '../utils/logger.js';
 
 const log = createLogger('EmployeeCleanup');
 
-/**
- * Extends Playwright's `test` with ready-made page objects, so specs ask for
- * `loginPage` or `dashboardPage` instead of constructing them by hand.
- */
+/** Playwright `test` extended with ready-made page object fixtures. */
 export const test = base.extend({
   loginPage: async ({ page }, use) => {
     await use(new LoginPage(page));
@@ -30,12 +27,7 @@ export const test = base.extend({
     await use(new EmployeeListPage(page));
   },
 
-  /**
-   * Tracks employees a test creates and deletes any that still exist when the
-   * test ends (for example after a failure midway), so the shared demo site is
-   * not left with stray records. A test that deletes the employee through the
-   * UI calls `untrack` so the cleanup is skipped.
-   */
+  /** Deletes tracked employees still left when the test ends; `untrack` skips cleanup. */
   employeeCleanup: async ({ page }, use) => {
     const tracked = new Set();
     await use({
