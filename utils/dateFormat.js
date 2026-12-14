@@ -1,9 +1,4 @@
-/**
- * Formats a date using an OrangeHRM date pattern such as "yyyy-dd-mm" or
- * "yyyy-mm-dd". The pattern is read from the date input's placeholder at run
- * time, because an admin can change the date format on the demo site.
- * UTC parts are used so the result does not depend on the machine's time zone.
- */
+/** Formats a date (in UTC) with an OrangeHRM pattern such as "yyyy-dd-mm". */
 export function formatDate(date, pattern) {
   for (const token of ['yyyy', 'mm', 'dd']) {
     if (!pattern.includes(token)) {

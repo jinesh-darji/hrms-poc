@@ -6,10 +6,7 @@ function csvCell(value) {
   return /[",\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
 }
 
-/**
- * Attaches a table to the Allure report as CSV, which Allure shows as a
- * table: `header` is the first row, `rows` the rest.
- */
+/** Attaches `header` and `rows` to the Allure report as a CSV table. */
 export async function attachTable(name, header, rows) {
   const csv = [header, ...rows].map((row) => row.map(csvCell).join(',')).join('\n');
   await allure.attachment(name, csv, 'text/csv');

@@ -63,8 +63,7 @@ test.describe('HRMS Employee Lifecycle', () => {
         await personalDetailsPage.waitForEmployee(employeeId);
         datePattern = await personalDetailsPage.readDatePattern();
         update = buildEmployeeUpdate();
-        // Admins can edit the nationality list, so it is picked from the options
-        // the dropdown shows while the form is filled in.
+        // Nationality is picked from the options shown, as admins can edit the list.
         update.personalDetails.nationality = await personalDetailsPage.updateEmployee(update, {
           pickNationality,
         });
@@ -94,9 +93,7 @@ test.describe('HRMS Employee Lifecycle', () => {
       await test.step('7. Search after deletion (Validation 2: no records returned)', async () => {
         // Start from a freshly loaded list so the result comes from a new search.
         await employeeListPage.open();
-        // Employee IDs are reused on the shared demo site: another user can
-        // create someone new with our deleted ID. Adding our unique name to the
-        // search makes "no records" mean our employee is gone.
+        // IDs can be reused on the demo site, so also search by our unique name.
         const { firstName, middleName, lastName } = updatedEmployee;
         await employeeListPage.searchByEmployeeId(employeeId, {
           name: `${firstName} ${middleName} ${lastName}`,
@@ -113,11 +110,7 @@ test.describe('HRMS Employee Lifecycle', () => {
   });
 });
 
-/**
- * Rows of the "Employee test data" table. A value not used (yet) is "-":
- * personal details are not set when the employee is created, and nothing is
- * updated if the test fails before step 4. Dates are shown as typed in the form.
- */
+/** Rows of the "Employee test data" table; "-" marks a value not set (yet). */
 function employeeDataRows({ employee, employeeId, update, datePattern }) {
   const notSet = '-';
   const id = employeeId ?? notSet;

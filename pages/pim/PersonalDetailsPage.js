@@ -38,11 +38,7 @@ export class PersonalDetailsPage extends BasePage {
     return this.dateOfBirthInput.getAttribute('placeholder');
   }
 
-  /**
-   * Updates first and last name and the Personal Details fields, then saves.
-   * Nationality is chosen with `pickNationality` from the options the
-   * dropdown shows; the chosen value is returned.
-   */
+  /** Updates name and personal details, saves, and returns the chosen nationality. */
   async updateEmployee({ firstName, lastName, personalDetails }, { pickNationality }) {
     return this.step(
       `Update employee to "${firstName} ${lastName}" with personal details`,
@@ -78,10 +74,7 @@ export class PersonalDetailsPage extends BasePage {
     );
   }
 
-  /**
-   * Waits until the form shows this employee's saved data. The form loads
-   * asynchronously; typing before it has loaded would be overwritten.
-   */
+  /** Waits for the async form to load this employee's data before typing. */
   async waitForEmployee(employeeId) {
     await this.step(`Wait for Personal Details of Employee ID ${employeeId}`, async () => {
       await expect(this.heading, 'Personal Details heading is shown').toBeVisible();

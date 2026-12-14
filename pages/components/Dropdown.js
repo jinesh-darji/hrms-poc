@@ -3,10 +3,7 @@ import { BasePage } from '../BasePage.js';
 
 const PLACEHOLDER_OPTION = '-- Select --';
 
-/**
- * OrangeHRM's custom dropdown (not a native <select>), found by its label.
- * Clicking it opens a listbox of options rendered at the end of the page.
- */
+/** OrangeHRM's custom (non-native) dropdown, found by its label. */
 export class Dropdown extends BasePage {
   constructor(page, label) {
     super(page);
@@ -20,11 +17,7 @@ export class Dropdown extends BasePage {
     this.options = this.listbox.getByRole('option');
   }
 
-  /**
-   * Opens the dropdown, lets `pick` choose one of the options it shows
-   * (without the "-- Select --" placeholder), selects it and returns it.
-   * For lists an admin can edit, so the choice always exists on the site.
-   */
+  /** Selects and returns the option `pick` chooses from those currently shown. */
   async chooseFrom(pick) {
     return this.step(`Selected an option from the "${this.label}" dropdown`, async () => {
       await this.clickOn(`the "${this.label}" dropdown`, this.trigger);

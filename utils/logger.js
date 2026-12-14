@@ -18,11 +18,7 @@ function write(level, scope, message, context) {
   output(JSON.stringify(entry));
 }
 
-/**
- * Creates a logger bound to a scope (usually a page object or test name).
- * Each entry is one JSON line, so logs stay readable in the console and
- * in the stdout attachment Allure adds to every test.
- */
+/** Creates a scoped logger that writes one JSON line per entry. */
 export function createLogger(scope) {
   return Object.freeze({
     error: (message, context) => write('error', scope, message, context),
